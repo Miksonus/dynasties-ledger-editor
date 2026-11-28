@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UOjEP2aCcYNzMXLWBJqQYbSgEnHkSFcLDHsxIOrZUXQ='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v1spgZrDyDseuYVd7uIzI8eml7mroUGQYlaWuVVf0Y4='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Unofficial offline save editor and compendium for Dungeons & Dynasties.">
 <!--
@@ -564,6 +564,26 @@ ol.steps li { margin: 6px 0; }
 .ct-row .faint { font-size: 12px; }
 .ct-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
 .ct-modes { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+/* gear priorities in the outfit window */
+.gp-sec { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+.gp-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 720px) { .gp-roles { grid-template-columns: 1fr; } }
+.gp-role { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); }
+.gp-rh, .gp-eh { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.gp-sum { font-size: 12.5px; color: var(--text-dim); }
+.gp-ed { display: flex; flex-direction: column; gap: 8px; max-width: 480px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--panel); }
+.gp-first, .gp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gp-foot { justify-content: flex-end; }
+.go-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.go-row, .go-line { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; }
+.go-row { background: var(--panel-2); }
+.go-off .go-stat, .go-off .go-n { color: var(--text-dim); }
+.go-n { width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.go-stat { flex: 1 1 auto; font-size: 13px; }
+.go-line { border-top: 1px dashed var(--line-strong); border-bottom: 1px dashed var(--line-strong); border-radius: 0; font-size: 12px; color: var(--text-dim); }
+.go-line-text { flex: 1 1 auto; }
+.btn.small.go-arrow { min-width: 30px; padding: 2px 6px; line-height: 1.2; }
+tr.gp-row > td { background: var(--panel-2); }
 </style>
 
 </head>
@@ -1951,7 +1971,15 @@ let modalRendering = false;
 function renderModal() {
   if (modalRendering) return;
   modalRendering = true;
-  try { const root = $('#modalRoot'); const a = document.activeElement; if (a && a !== document.body && root.contains(a)) a.blur(); renderModalInner(); decorateModal(); } catch (e) { showErr(e); } finally { modalRendering = false; }
+  try {
+    const root = $('#modalRoot'); const a = document.activeElement; if (a && a !== document.body && root.contains(a)) a.blur();
+    /* A redraw of the same window keeps where its lists were scrolled to. */
+    const SCROLLERS = '.veil, .modal-body, .tbl-wrap, .ct-list';
+    const was = root.dataset.mt || '', now = S.modal ? S.modal.type : '';
+    const ys = [...root.querySelectorAll(SCROLLERS)].map(el => el.scrollTop);
+    renderModalInner(); decorateModal(); root.dataset.mt = now;
+    if (was && was === now) root.querySelectorAll(SCROLLERS).forEach((el, k) => { if (ys[k]) el.scrollTop = ys[k]; });
+  } catch (e) { showErr(e); } finally { modalRendering = false; }
 }
 /* Windows resize from any edge or corner and move by the title bar; each kind of window keeps its size and place (in this browser). */
 const MODAL_MIN_W = 320, MODAL_MIN_H = 220;
@@ -2415,7 +2443,7 @@ const ROLE_GEAR_W = {
 };
 const GEAR_GROUPS = { health: ['hpPct', 'healTakenPct'], guard: ['mitigation', 'blockChance'], damage: ['attackPct', 'critChance', 'accuracy'], healing: ['healPct'] };
 function gearWeights(h) {
-  const role = h.role || (CLASS[h.classId] || {}).role || 'dps'; const base = ROLE_GEAR_W[role] || ROLE_GEAR_W.dps; const kf = h.kitFocus;
+  const role = h.role || (CLASS[h.classId] || {}).role || 'dps'; const base = roleW(role); const kf = plainObj(h.kitFocus) ? h.kitFocus : null;
   const ord = kf && kf.order ? kf.order : (!kf || (!kf.primary && !kf.secondary)) ? ((g().gearOrders || {})[role] || null) : null;
   if (ord && Array.isArray(ord.order)) {
     const seen = ord.order.filter((k, i) => MOD_KEYS.includes(k) && ord.order.indexOf(k) === i); const full = [...seen, ...MOD_KEYS.filter(k => !seen.includes(k))];
@@ -2424,21 +2452,131 @@ function gearWeights(h) {
   }
   if (!kf || (!kf.primary && !kf.secondary)) return base;
   const top = Math.max(...Object.values(base)); const w = { ...base };
-  for (const [grp, mult] of [[kf.secondary, 1.25], [kf.primary, 1.6]]) if (grp && GEAR_GROUPS[grp]) for (const k of GEAR_GROUPS[grp]) w[k] = Math.max(base[k], top) * mult;
+  for (const [grp, mult] of [[kf.secondary, 1.25], [kf.primary, 1.6]]) if (gpGroup(grp)) for (const k of gpGroup(grp)) w[k] = Math.max(base[k], top) * mult;
   return w;
 }
-function gearScore(it, h) {
-  const need = CLASS_KIND[h.classId];
+function gearScore(it, h, w0) {
+  const cid = baseClass(h), need = CLASS_KIND[cid];
   if (it.slot === 'weapon' && need && itemKind(it) !== need) return 0;
-  const w = gearWeights(h), m = it.mods || {}; let s = 0;
+  const w = w0 || gearWeights(h), m = it.mods || {}; let s = 0;
   for (const k of MOD_KEYS) s += (+m[k] || 0) * (k === 'accuracy' ? 2.5 : 100) * (w[k] || 0);
   let mult = 1;
-  if (it.slot === 'weapon' && need) { mult = 1.12; if (it.favours && it.favours.length) mult *= it.favours.includes(h.classId) ? 1.12 : .88; }
+  if (it.slot === 'weapon' && need) { mult = 1.12; if (it.favours && it.favours.length) mult *= it.favours.includes(cid) ? 1.12 : .88; }
   return (it.grantsTrait && !(h.traitIds || []).includes(it.grantsTrait) ? s * .4 : s) * mult;
 }
-function outfitItem(h, slot, o, used) {
-  const fams = FAMILIES.map((f, i) => [f, i]).filter(([f]) => f[0] === slot && (slot !== 'weapon' || f[2] === CLASS_KIND[h.classId]) && !(f[9] && NEG_TRAITS.has(f[9])) && !(f[8] && rIdx(o.rarity) < rIdx(f[8])));
-  const scored = fams.map(([, i]) => { const it = forgeItem({ family: i, rarity: o.rarity, tier: o.tier, quality: o.quality, manifest: o.manifest, nameIdx: 0 }); return [i, it ? gearScore(it, h) : 0]; }).filter(x => x[1] > 0);
+/* Gear priorities as the game keeps them (Armoury, Kit tab): the eight stats in order and a line below which nothing is wanted.
+   The first stat counts 1, each step down 0.12 less, nothing below the line. A hero's own priorities win over their role's. */
+const GP_KEYS = ['hpPct', 'healTakenPct', 'mitigation', 'blockChance', 'attackPct', 'critChance', 'accuracy', 'healPct'];
+const GP_ROLES = ['tank', 'dps', 'healer'];
+const ROLE_NAME = { tank: 'Tank', dps: 'DPS', healer: 'Healer' };
+const OF_SLOTS = ['weapon', 'armour', 'trinket'];
+const baseClass = h => String((h && h.classId) || '').split('~')[0];
+const hasKey = (o, k) => !!o && typeof o === 'object' && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+const roleW = r => (hasKey(ROLE_GEAR_W, r) ? ROLE_GEAR_W[r] : ROLE_GEAR_W.dps);
+const gpGroup = x => (hasKey(GEAR_GROUPS, x) ? GEAR_GROUPS[x] : null);
+const gpRoleGet = (m, r) => (GP_ROLES.includes(r) ? m.gp.role[r] : null);
+const plainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const heroRole = h => h.role || (CLASS[h.classId] || {}).role || 'dps';
+function gpNorm(v) {
+  const raw = v && Array.isArray(v.order) ? v.order : [];
+  const seen = raw.filter((k, i) => GP_KEYS.includes(k) && raw.indexOf(k) === i);
+  const order = [...seen, ...GP_KEYS.filter(k => !seen.includes(k))];
+  return { order, wanted: clamp(Math.round(+(v && v.wanted) || 0), 0, order.length) };
+}
+function gpDefault(role) {
+  const w = roleW(role);
+  const order = [...GP_KEYS].sort((a, b) => (w[b] || 0) - (w[a] || 0));
+  return { order, wanted: order.filter(k => (w[k] || 0) > 0).length };
+}
+function gpWeights(v) {
+  const o = gpNorm(v); const w = {};
+  o.order.forEach((k, i) => { w[k] = i < o.wanted ? Math.max(.1, 1 - i * .12) : 0; });
+  return w;
+}
+function gpSaved(role) { const go = g().gearOrders; const v = GP_ROLES.includes(role) && hasKey(go, role) ? go[role] : null; return v && Array.isArray(v.order) ? gpNorm(v) : null; }
+/* The older focus (a first and a second group of stats) shown as a list, the way the game shows it. */
+function gpFromFocus(kf, role) {
+  const r = gpSaved(role) || gpDefault(role);
+  const first = [...new Set([kf.primary, kf.secondary].filter(x => gpGroup(x)).flatMap(x => gpGroup(x)))];
+  return { order: [...first, ...r.order.filter(k => !first.includes(k))], wanted: Math.max(r.wanted, first.length) };
+}
+function gpOwn(h) {
+  const kf = h && h.kitFocus; if (!plainObj(kf)) return null;
+  if (kf.order && Array.isArray(kf.order.order)) return gpNorm(kf.order);
+  if (kf.primary || kf.secondary) return gpFromFocus(kf, heroRole(h));
+  return null;
+}
+const gpRoleList = (m, role) => (gpRoleGet(m, role) ? gpNorm(gpRoleGet(m, role)) : gpSaved(role) || gpDefault(role));
+const gpRoleSrc = (m, role) => (gpRoleGet(m, role) ? 'edited' : gpSaved(role) ? 'save' : 'default');
+function gpHeroSrc(m, k, h) { const v = hasKey(m.gp.hero, k) ? m.gp.hero[k] : undefined; return plainObj(v) ? 'edited' : v !== 'role' && gpOwn(h) ? 'own' : 'role'; }
+function gpHeroList(m, k, h) { const s = gpHeroSrc(m, k, h); return s === 'edited' ? gpNorm(m.gp.hero[k]) : s === 'own' ? gpOwn(h) : gpRoleList(m, heroRole(h)); }
+const gpRoleKeys = (m, role) => heroKeys().filter(k => { const h = heroByKey(k); return !!h && heroRole(h) === role && gpHeroSrc(m, k, h) === 'role'; });
+/* What a hero's gear is rated by: their list changed here, else their own from the game, else the role's list changed here, else as the game does. */
+function outfitWeights(h, k, gp) {
+  const v = gp && hasKey(gp.hero, k) ? gp.hero[k] : undefined;
+  if (plainObj(v)) return gpWeights(v);
+  const plain = v === 'role' ? { ...h, kitFocus: undefined } : h;
+  const r = heroRole(h), rv = gp && GP_ROLES.includes(r) ? gp.role[r] : null;
+  if (!gpOwn(plain) && rv) return gpWeights(rv);
+  return gearWeights(plain);
+}
+function gpSummary(L, max) {
+  const ks = L.order.slice(0, L.wanted); if (!ks.length) return t('gpNothing');
+  const sh = max ? ks.slice(0, max) : ks;
+  return sh.map(k => L2(MOD_LABEL[k])).join(' › ') + (max && ks.length > max ? ' › …' : '');
+}
+function gpChgText(v) {
+  const ord = Array.isArray(v.order) ? v : v.order && Array.isArray(v.order.order) ? v.order : null; const parts = [];
+  if (ord) parts.push(gpSummary(gpNorm(ord)));
+  else if (v.primary || v.secondary) parts.push([v.primary, v.secondary].filter(Boolean).map(x => (hasKey(T[S.lang].gpGroups, x) ? T[S.lang].gpGroups[x] : String(x))).join(' › '));
+  if (v.priority != null) parts.push('#' + v.priority);
+  return parts.length ? parts.join(' ') : t('chgEmpty');
+}
+function gpTarget(m) { const s = String(m.gpEdit || ''); const i = s.indexOf(':'); return i < 0 ? null : { kind: s.slice(0, i), id: s.slice(i + 1) }; }
+const gpChipId = v => 'gp-c-' + String(v || '').replace(':', '-');
+function gpCur(m) {
+  const tg = gpTarget(m); if (!tg) return null;
+  if (tg.kind === 'role') return GP_ROLES.includes(tg.id) ? gpRoleList(m, tg.id) : null;
+  const h = heroByKey(tg.id); return h ? gpHeroList(m, tg.id, h) : null;
+}
+/* Stores a changed list (or null to go back to the game's, or 'role' for a hero to follow the role) and redraws the gear of everyone it touches. */
+function gpApply(m, list) {
+  const tg = gpTarget(m); if (!tg) return;
+  if (tg.kind === 'role') { m.gp.role[tg.id] = list ? gpNorm(list) : null; m.plan = outfitPlan(m.o, m.gp, gpRoleKeys(m, tg.id), m.plan); return; }
+  if (list === 'role') m.gp.hero[tg.id] = 'role'; else if (list) m.gp.hero[tg.id] = gpNorm(list); else delete m.gp.hero[tg.id];
+  m.plan = outfitPlan(m.o, m.gp, [tg.id], m.plan);
+}
+function gpWriteHero(h, v) {
+  const out = { ...(plainObj(h.kitFocus) ? h.kitFocus : {}) };
+  delete out.primary; delete out.secondary; delete out.order;
+  if (v && typeof v === 'object') out.order = gpNorm(v);
+  if (Object.keys(out).length) h.kitFocus = out; else delete h.kitFocus;
+}
+function gpEditor(m) {
+  const tg = gpTarget(m), L = gpCur(m); if (!tg || !L) return '';
+  const h = tg.kind === 'hero' ? heroByKey(tg.id) : null;
+  const title = t('gpFor').replace('{w}', h ? h.name : ROLE_NAME[tg.id] || tg.id);
+  const src = h ? t('gpSrcH_' + gpHeroSrc(m, tg.id, h)) : t('gpSrc_' + gpRoleSrc(m, tg.id));
+  const line = `<li class="go-line"><span class="go-line-text">${esc(t('gpLine'))}</span><button type="button" class="btn small go-arrow" id="gp-lu" data-act="gp-line" data-d="-1" aria-label="${esc(t('gpLineUp'))}" ${L.wanted === 0 ? 'disabled' : ''}>▲</button><button type="button" class="btn small go-arrow" id="gp-ld" data-act="gp-line" data-d="1" aria-label="${esc(t('gpLineDown'))}" ${L.wanted >= L.order.length ? 'disabled' : ''}>▼</button></li>`;
+  const rows = [];
+  L.order.forEach((k, i) => {
+    if (i === L.wanted) rows.push(line);
+    const on = i < L.wanted, lab = L2(MOD_LABEL[k]);
+    rows.push(`<li class="go-row${on ? '' : ' go-off'}"><span class="go-n">${on ? i + 1 : ''}</span><span class="go-stat">${esc(lab)}</span><button type="button" class="btn small go-arrow" id="gp-mu${i}" data-act="gp-move" data-i="${i}" data-d="-1" aria-label="${esc(t('gpUp').replace('{s}', lab))}" ${i === 0 ? 'disabled' : ''}>▲</button><button type="button" class="btn small go-arrow" id="gp-md${i}" data-act="gp-move" data-i="${i}" data-d="1" aria-label="${esc(t('gpDown').replace('{s}', lab))}" ${i === L.order.length - 1 ? 'disabled' : ''}>▼</button></li>`);
+  });
+  if (L.wanted >= L.order.length) rows.push(line);
+  const firsts = Object.keys(GEAR_GROUPS).map(gk => `<button type="button" class="btn small" id="gp-f-${gk}" data-act="gp-first" data-grp="${gk}">${esc(T[S.lang].gpGroups[gk])}</button>`).join('');
+  const changed = h ? hasKey(m.gp.hero, tg.id) : !!gpRoleGet(m, tg.id);
+  const asRole = !!h && !!gpOwn(h) && m.gp.hero[tg.id] !== 'role';
+  return `<div class="gp-ed" role="group" aria-label="${esc(title)}">
+    <div class="gp-eh"><b>${esc(title)}</b><span class="faint">${esc(src)}</span></div>
+    <div class="gp-first"><span class="faint">${esc(t('gpFirst'))}</span>${firsts}</div>
+    <ol class="go-list" aria-label="${esc(title)}">${rows.join('')}</ol>
+    <div class="gp-foot">${changed ? `<button type="button" class="btn small" id="gp-reset" data-act="gp-reset">${esc(t('gpReset'))}</button>` : ''}${asRole ? `<button type="button" class="btn small" id="gp-asrole" data-act="gp-asrole">${esc(t('gpAsRole'))}</button>` : ''}<button type="button" class="btn small" id="gp-done" data-act="gp-done">${esc(t('gpDone'))}</button></div></div>`;
+}
+function outfitItem(h, slot, o, used, w) {
+  const fams = FAMILIES.map((f, i) => [f, i]).filter(([f]) => f[0] === slot && (slot !== 'weapon' || f[2] === CLASS_KIND[baseClass(h)]) && !(f[9] && NEG_TRAITS.has(f[9])) && !(f[8] && rIdx(o.rarity) < rIdx(f[8])));
+  const scored = fams.map(([, i]) => { const it = forgeItem({ family: i, rarity: o.rarity, tier: o.tier, quality: o.quality, manifest: o.manifest, nameIdx: 0 }); return [i, it ? gearScore(it, h, w) : 0]; }).filter(x => x[1] > 0);
   if (!scored.length) return null;
   const top = Math.max(...scored.map(x => x[1])); const cands = scored.filter(x => x[1] >= top * .98).map(x => x[0]);
   const fi = cands[Math.floor(Math.random() * cands.length)]; const fam = FAMILIES[fi]; const ni = Math.floor(Math.random() * fam[4].length);
@@ -2450,9 +2588,11 @@ function outfitItem(h, slot, o, used) {
   it.id = freshItemId(used);
   return it;
 }
-function outfitPlan(o) {
-  const used = itemIdsInUse(g()); const plan = {};
-  for (const k of heroKeys()) { const h = heroByKey(k); plan[k] = {}; for (const s of ['weapon', 'armour', 'trinket']) plan[k][s] = outfitItem(h, s, o, used); }
+/* Plans gear for `keys` (everyone when left out), keeping what `prev` already planned for the others. */
+function outfitPlan(o, gp, keys, prev) {
+  const used = itemIdsInUse(g()); const plan = prev ? { ...prev } : {}; const redo = keys || heroKeys();
+  for (const k of Object.keys(plan)) if (!redo.includes(k)) for (const s of OF_SLOTS) if (plan[k] && plan[k][s]) used.add(plan[k][s].id);
+  for (const k of redo) { const h = heroByKey(k); if (!h) continue; const w = outfitWeights(h, k, gp); plan[k] = {}; for (const s of OF_SLOTS) plan[k][s] = outfitItem(h, s, o, used, w); }
   return plan;
 }
 function outfitModal() {
@@ -2463,27 +2603,39 @@ function outfitModal() {
       <label class="fld"><span data-tip="fld:tier">${esc(t('tier'))}</span><input class="d-in" type="number" min="1" max="9" step="1" id="of-tier" data-of="tier" value="${esc(o.tier)}"></label>
       ${o.rarity === 'legendary' ? `<label class="fld"><span data-tip="fld:manifest">${esc(t('manifest'))}</span><select class="d-sel" id="of-manifest" data-of="manifest">${MANIFESTS.filter(x => x[0] !== 'cursed').map(x => opt(x[0], o.manifest, `${x[2]} (x${x[3]})`)).join('')}</select></label>`
       : `<label class="fld"><span data-tip="fld:quality">${esc(t('quality'))} (0,75-1,25)</span><input class="d-in" type="number" min="0.75" max="1.25" step="0.01" id="of-quality" data-of="quality" value="${esc(o.quality)}"></label>`}
-      <div class="fld"><span>${esc(t('ofSlots'))}</span><div class="ct-modes">${['weapon', 'armour', 'trinket'].map(s => `<label class="chk"><input type="checkbox" data-of="slot" value="${s}" ${m.slots.includes(s) ? 'checked' : ''}> ${esc(T[S.lang].slots[s])}</label>`).join('')}</div></div>
+      <div class="fld"><span>${esc(t('ofSlots'))}</span><div class="ct-modes">${OF_SLOTS.map(s => `<label class="chk"><input type="checkbox" data-of="slot" value="${s}" ${m.slots.includes(s) ? 'checked' : ''}> ${esc(T[S.lang].slots[s])}</label>`).join('')}</div></div>
       <div class="fld"><span>${esc(t('ofOld'))}</span><div class="ct-modes"><label class="chk"><input type="radio" name="of-old" data-of="old" value="stash" ${m.old !== 'drop' ? 'checked' : ''}> ${esc(t('ofOldStash'))}</label><label class="chk"><input type="radio" name="of-old" data-of="old" value="drop" ${m.old === 'drop' ? 'checked' : ''}> ${esc(t('ofOldDrop'))}</label></div></div>
     </div>`;
+  const gpBox = r => {
+    const id = 'role:' + r, open = m.gpEdit === id;
+    return `<div class="gp-role"><div class="gp-rh"><span class="role-tag ${r}">${esc(ROLE_NAME[r])}</span><span class="faint">${esc(t('gpSrc_' + gpRoleSrc(m, r)))}</span></div><div class="gp-sum">${esc(gpSummary(gpRoleList(m, r)))}</div><button type="button" class="btn small" id="${gpChipId(id)}" data-act="gp-open" data-gp="${id}" aria-expanded="${open}">${esc(t(open ? 'gpClose' : 'gpEdit'))}</button></div>`;
+  };
+  const gp = `<div class="gp-sec"><h3 class="panel-title" style="margin:0">${esc(t('gpH'))}</h3><p class="hint" style="margin:0">${esc(t('gpLede'))}</p>
+      <div class="gp-roles">${GP_ROLES.map(gpBox).join('')}</div>${String(m.gpEdit || '').startsWith('role:') ? gpEditor(m) : ''}
+      <label class="chk"><input type="checkbox" id="of-gpsave" data-of="gpsave" ${m.gpSave ? 'checked' : ''}> ${esc(t('gpSave'))}</label></div>`;
   const cell = (k, s) => {
     const it = m.slots.includes(s) && m.plan[k] ? m.plan[k][s] : null;
     return it ? `<td><span class="it-name ${esc(it.rarity)}">${esc(it.name)}</span><br><span class="faint">${esc(Object.entries(it.mods || {}).map(([mk, v]) => modText(mk, v)).join(', '))}</span></td>` : '<td class="faint">-</td>';
   };
+  const gpCell = (k, h) => {
+    const id = 'hero:' + k, open = m.gpEdit === id;
+    return `<td><button type="button" class="btn small" id="${esc(gpChipId(id))}" data-act="gp-open" data-gp="${esc(id)}" aria-expanded="${open}">${esc(t('gpSrcH_' + gpHeroSrc(m, k, h)))}</button><br><span class="faint">${esc(gpSummary(gpHeroList(m, k, h), 3))}</span></td>`;
+  };
   const rows = heroKeys().map(k => {
     const h = heroByKey(k); const c = CLASS[h.classId] || {};
-    return `<tr><td><label class="chk"><input type="checkbox" data-of="hero" value="${esc(k)}" ${m.targets.includes(k) ? 'checked' : ''}> <b>${esc(h.name)}</b></label><br><span class="faint">${esc((beastKind(h) || (RACE[h.raceId] || {}).name || h.raceId || '') + ' · ' + (c.name || h.classId || '') + (k[0] === 't' ? ' · ' + t('recruitsH') : ''))}</span></td>${['weapon', 'armour', 'trinket'].map(s => cell(k, s)).join('')}</tr>`;
+    const ed = m.gpEdit === 'hero:' + k ? `<tr class="gp-row"><td colspan="5">${gpEditor(m)}</td></tr>` : '';
+    return `<tr><td><label class="chk"><input type="checkbox" data-of="hero" value="${esc(k)}" ${m.targets.includes(k) ? 'checked' : ''}> <b>${esc(h.name)}</b></label><br><span class="faint">${esc((beastKind(h) || (RACE[h.raceId] || {}).name || h.raceId || '') + ' · ' + (c.name || h.classId || '') + (k[0] === 't' ? ' · ' + t('recruitsH') : ''))}</span></td>${gpCell(k, h)}${OF_SLOTS.map(s => cell(k, s)).join('')}</tr>${ed}`;
   }).join('');
-  return `<div class="veil" data-act="modal-veil"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="width:min(1080px,100%)">
+  return `<div class="veil" data-act="modal-veil"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="width:min(1180px,100%)">
     <div class="modal-head"><h2 id="modal-title">${esc(t('ofTitle'))}</h2><button type="button" class="btn small ghost" data-act="modal-close" aria-label="${esc(t('close'))}">×</button></div>
-    <div class="modal-body"><p class="hint" style="margin:0">${esc(t('ofLede'))}</p>${lvl}
+    <div class="modal-body"><p class="hint" style="margin:0">${esc(t('ofLede'))}</p>${lvl}${gp}
       <div class="ct-head"><h3 class="panel-title" style="margin:0">${esc(t('ofPreview'))}</h3><span><button type="button" class="btn small" data-act="of-all">${esc(t('ctAll'))}</button> <button type="button" class="btn small" data-act="of-none">${esc(t('ctNone'))}</button></span></div>
-      <div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>${esc(t('ofHero'))}</th><th>${esc(T[S.lang].slots.weapon)}</th><th>${esc(T[S.lang].slots.armour)}</th><th>${esc(T[S.lang].slots.trinket)}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>${esc(t('ofHero'))}</th><th>${esc(t('ofPrio'))}</th><th>${esc(T[S.lang].slots.weapon)}</th><th>${esc(T[S.lang].slots.armour)}</th><th>${esc(T[S.lang].slots.trinket)}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     <div class="modal-foot"><button type="button" class="btn" data-act="of-reroll" style="margin-right:auto">${esc(t('ofReroll'))}</button><button type="button" class="btn" data-act="modal-close">${esc(t('cancel'))}</button><button type="button" class="btn gold" id="of-do" data-act="of-do" ${m.targets.length && m.slots.length ? '' : 'disabled'}>${esc(t('ofDo').replace('{n}', m.targets.length))}</button></div></div></div>`;
 }
 function outfitDo() {
   const m = S.modal; if (!m || m.type !== 'outfit' || !m.targets.length || !m.slots.length) return;
-  const gd = g(); gd.stash = gd.stash || []; const used = itemIdsInUse(gd); let heroes = 0, n = 0;
+  const gd = g(); gd.stash = gd.stash || []; const used = itemIdsInUse(gd); let heroes = 0, n = 0, pr = 0, ph = 0;
   for (const k of m.targets) {
     const h = heroByKey(k); if (!h) continue; h.equipment = h.equipment || {}; let any = false;
     for (const s of m.slots) {
@@ -2493,8 +2645,12 @@ function outfitDo() {
       h.equipment[s] = it; if (S.genIds) S.genIds.add(it.id); n++; any = true;
     }
     if (any) heroes++;
+    /* Their priorities go into the save only for heroes who were outfitted and only if they were changed here. */
+    if (m.gpSave && any && hasKey(m.gp.hero, k)) { gpWriteHero(h, m.gp.hero[k]); ph++; }
   }
-  S.modal = null; render(); toast(t('ofDone').replace('{h}', heroes).replace('{i}', n));
+  if (m.gpSave) for (const r of GP_ROLES) if (m.gp.role[r]) { gd.gearOrders = { ...(plainObj(gd.gearOrders) ? gd.gearOrders : {}), [r]: gpNorm(m.gp.role[r]) }; pr++; }
+  S.modal = null; render();
+  toast(t('ofDone').replace('{h}', heroes).replace('{i}', n) + (pr || ph ? ' ' + t('gpSaved').replace('{r}', pr).replace('{h}', ph) : ''));
 }
 
 /* Copying traits from one hero to others the player ticks. */
@@ -2957,7 +3113,17 @@ Object.assign(T.pl, {
   ctNote: 'Sprzeczne cechy (np. Brave i Cowardly) zostaną zastąpione tak samo jak przy dodawaniu jednej cechy. Przy zastępowaniu bestia zachowuje cechę swojego rodzaju, bo gra i tak ją przywraca.',
   outfit: 'Wyposaż drużynę…', ofTitle: 'Wyposaż drużynę', ofSlots: 'Sloty', ofOld: 'Obecny ekwipunek', ofOldStash: 'do schowka', ofOldDrop: 'usuń', ofHero: 'Bohater',
   ofPreview: 'Kto i co dostanie', ofReroll: 'Losuj nazwy i warianty', ofDo: 'Wyposaż ({n})', ofDone: 'Wyposażeni bohaterowie: {h}, nowe przedmioty: {i}.',
-  ofLede: 'Każdy zaznaczony bohater dostaje z rodzin przedmiotów gry to, co gra oceniłaby dla niego najwyżej: według roli, priorytetów sprzętu, typu broni klasy i klasy, którą przedmiot preferuje. Nazwy są losowane z nazw gry, a przy wyrównanej ocenie także rodzina. Przedmioty przeklęte i dające negatywne cechy są pomijane. Poziom, tier i jakość ustawiasz dla wszystkich naraz.',
+  ofLede: 'Każdy zaznaczony bohater dostaje z rodzin przedmiotów gry to, co gra oceniłaby dla niego najwyżej: według roli, priorytetów sprzętu, typu broni klasy i klasy, którą przedmiot preferuje. Nazwy są losowane z nazw gry, a przy wyrównanej ocenie także rodzina. Przedmioty przeklęte i dające negatywne cechy są pomijane. Poziom, tier i jakość ustawiasz dla wszystkich naraz, a priorytety sprzętu niżej.',
+  gpH: 'Priorytety sprzętu', ofPrio: 'Priorytety',
+  gpLede: 'Bohaterowie nie mają w grze stałego gustu do statystyk. To, co chcą nosić, ustawia się w grze w Armoury na zakładce Kit: priorytety sprzętu dla całej roli (w nagłówku roli) albo dla jednego bohatera (kolumna Focus). Do tego dochodzi typ broni klasy i to, którą klasę preferuje dana broń. Tutaj zmienisz priorytety dla każdej roli i dla każdego bohatera osobno: strzałkami ustawiasz kolejność, a statystyki poniżej linii są niechciane. Pierwsza liczy się najbardziej, każda następna trochę mniej. Własne priorytety bohatera z gry mają pierwszeństwo przed rolą, tak jak w grze.',
+  gpSrc_default: 'domyślne gry', gpSrc_save: 'ustawione w grze', gpSrc_edited: 'zmienione tutaj',
+  gpSrcH_role: 'jak rola', gpSrcH_own: 'własne z gry', gpSrcH_edited: 'zmienione tutaj',
+  gpEdit: 'Zmień', gpClose: 'Zwiń', gpFor: 'Priorytety sprzętu: {w}', gpLine: 'Poniżej tej linii: niechciane',
+  gpLineUp: 'Przesuń linię w górę', gpLineDown: 'Przesuń linię w dół', gpUp: 'Przesuń w górę: {s}', gpDown: 'Przesuń w dół: {s}',
+  gpFirst: 'Na początek:', gpGroups: { health: 'Zdrowie', guard: 'Ochrona', damage: 'Obrażenia', healing: 'Leczenie' },
+  gpReset: 'Przywróć jak w grze', gpAsRole: 'Jak rola, bez własnych', gpDone: 'Gotowe', gpNothing: 'nic nie chce',
+  gpSave: 'Zapisz zmienione tutaj priorytety także w grze (role i wyposażani bohaterowie). Bez tego gra przy Equip all, Kit for this delve i symulowaniu sezonu ocenia sprzęt po swojemu i może go wymienić.',
+  gpSaved: 'Priorytety zapisane w grze: role {r}, bohaterowie {h}.',
   qtyNew: 'Ile sztuk', qtyEquip: 'Dodatkowo do schowka', qtyDone: 'Gotowe: takich samych przedmiotów {n}.',
   modalHint: 'Przeciągnij nagłówek, żeby przesunąć okno; brzegi i rogi zmieniają rozmiar; dwuklik na nagłówku przywraca domyślny.'
 });
@@ -2967,7 +3133,17 @@ Object.assign(T.en, {
   ctNote: 'Clashing traits (for example Brave and Cowardly) are replaced the same way as when you add one trait. When replacing, a beast keeps its kind trait, since the game puts it back anyway.',
   outfit: 'Outfit the roster…', ofTitle: 'Outfit the roster', ofSlots: 'Slots', ofOld: 'Current gear', ofOldStash: 'to the stash', ofOldDrop: 'discard', ofHero: 'Hero',
   ofPreview: 'Who gets what', ofReroll: 'Reroll names and variants', ofDo: 'Outfit ({n})', ofDone: 'Heroes outfitted: {h}, new items: {i}.',
-  ofLede: 'Every ticked hero gets, from the game\'s item families, what the game itself would rate best for them: by role, gear priorities, the class\'s weapon type and the class an item favours. Names are drawn from the game\'s names, and so is the family when two rate about the same. Cursed items and items that grant a negative trait are left out. Rarity, tier and quality are set for everyone at once.',
+  ofLede: 'Every ticked hero gets, from the game\'s item families, what the game itself would rate best for them: by role, gear priorities, the class\'s weapon type and the class an item favours. Names are drawn from the game\'s names, and so is the family when two rate about the same. Cursed items and items that grant a negative trait are left out. Rarity, tier and quality are set for everyone at once, and the gear priorities below.',
+  gpH: 'Gear priorities', ofPrio: 'Priorities',
+  gpLede: 'Heroes have no fixed taste for stats in the game. What they want to wear is set in the game in the Armoury, on the Kit tab: gear priorities for a whole role (in the role header) or for one hero (the Focus column). On top of that come the calling\'s weapon type and the calling a weapon favours. Here you can change the priorities for each role and for each hero on their own: the arrows set the order, and stats below the line are not wanted. The first counts most, each one after it a little less. A hero\'s own priorities from the game win over their role\'s, as in the game.',
+  gpSrc_default: 'game default', gpSrc_save: 'set in the game', gpSrc_edited: 'changed here',
+  gpSrcH_role: 'as the role', gpSrcH_own: 'own, from the game', gpSrcH_edited: 'changed here',
+  gpEdit: 'Change', gpClose: 'Close', gpFor: 'Gear priorities: {w}', gpLine: 'Not wanted below this line',
+  gpLineUp: 'Move the line up', gpLineDown: 'Move the line down', gpUp: 'Move up: {s}', gpDown: 'Move down: {s}',
+  gpFirst: 'Put first:', gpGroups: { health: 'Health', guard: 'Guard', damage: 'Damage', healing: 'Healing' },
+  gpReset: 'Reset to the game\'s', gpAsRole: 'As the role, not their own', gpDone: 'Done', gpNothing: 'nothing wanted',
+  gpSave: 'Also save the priorities changed here in the game (roles and the heroes being outfitted). Without this the game rates gear its own way on Equip all, Kit for this delve and season sims, and may swap it.',
+  gpSaved: 'Priorities saved in the game: roles {r}, heroes {h}.',
   qtyNew: 'How many', qtyEquip: 'Extra copies to stash', qtyDone: 'Done: {n} identical items.',
   modalHint: 'Drag the title bar to move the window; edges and corners resize it; double-click the title bar to reset the size.'
 });
@@ -3577,6 +3753,8 @@ function chgWalk(a, b, path, out) {
   if (out.length >= 1500 || a === b) return;
   /* A list or a flat map that appears or goes away whole is listed entry by entry, not as one blob. */
   const last = path[path.length - 1];
+  /* Gear priorities are listed as one value each, read as the list of stats. */
+  if ((path[0] === 'gearOrders' && path.length === 2) || last === 'kitFocus') { if (JSON.stringify(a) !== JSON.stringify(b)) out.push({ path, a, b }); return; }
   if ((a === undefined || b === undefined) && (path.length === 1 || last === 'spec' || last === 'facilities')) {
     const x = a === undefined ? b : a;
     if (x && typeof x === 'object') { const e = Array.isArray(x) ? [] : {}; if (a === undefined) a = e; else b = e; }
@@ -3605,14 +3783,14 @@ function chgList(o, n) {
   for (const h of [...(o.roster || []), ...(n.roster || []), ...(o.staff || []), ...(n.staff || [])]) if (h && h.id) names.set(h.id, h.name);
   for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) if (JSON.stringify(o[k]) !== JSON.stringify(n[k])) chgWalk(o[k], n[k], [k], out);
   const seat = playerSeat(n) || playerSeat(o);
-  const top = { name: t('gName'), gold: t('gGold'), renown: t('gRenown'), academyRep: t('acadRep'), academyInvest: t('acadInvest') };
+  const top = { gearOrders: t('gpH'), name: t('gName'), gold: t('gGold'), renown: t('gRenown'), academyRep: t('acadRep'), academyInvest: t('acadInvest') };
   const skip = new Set(['attributes', 'hidden', 'facilities', 'adventurer', 'stock', 'built']);
   const grouped = ['roster', 'recruits', 'stash', 'shop', 'hall', 'town', 'staff', 'bonds', 'heroNotes'];
-  const nice = { hall: { level: t('hallLevel'), capstone: t('hallCap'), builds: t('buildsH'), completeDay: t('buildEnds').toLowerCase() }, town: { meter: t('townMeter'), rank: t('townRank').toLowerCase(), project: t('townProject'), grown: t('chgGrown'), growth: t('townSize'), districts: t('districtsH'), hoods: t('hoodsH'), library: t('libraryH'), shelf: t('libShelf'), writing: t('libWriting'), gone: t('townGone') }, staff: { skill: t('staffSkill').toLowerCase(), wage: t('staffWage').toLowerCase(), rarity: t('staffRarity').toLowerCase(), oathLeft: t('staffOath').toLowerCase(), onLeave: t('staffStudy').toLowerCase() }, bonds: { value: t('bondsH').toLowerCase(), partner: t('bondPartner'), kin: t('bondKin'), mentorId: 'mentor' } };
+  const nice = { roster: { kitFocus: t('gpH') }, recruits: { kitFocus: t('gpH') }, gearOrders: ROLE_NAME, hall: { level: t('hallLevel'), capstone: t('hallCap'), builds: t('buildsH'), completeDay: t('buildEnds').toLowerCase() }, town: { meter: t('townMeter'), rank: t('townRank').toLowerCase(), project: t('townProject'), grown: t('chgGrown'), growth: t('townSize'), districts: t('districtsH'), hoods: t('hoodsH'), library: t('libraryH'), shelf: t('libShelf'), writing: t('libWriting'), gone: t('townGone') }, staff: { skill: t('staffSkill').toLowerCase(), wage: t('staffWage').toLowerCase(), rarity: t('staffRarity').toLowerCase(), oathLeft: t('staffOath').toLowerCase(), onLeave: t('staffStudy').toLowerCase() }, bonds: { value: t('bondsH').toLowerCase(), partner: t('bondPartner'), kin: t('bondKin'), mentorId: 'mentor' } };
   return out.map(c => {
     const key = c.path[0]; const parts = [];
     c.path.forEach((p, i) => {
-      if (i === 0) { if (!grouped.includes(key)) parts.push(top[key] || key); return; }
+      if (i === 0) { if (!grouped.includes(key)) parts.push((Object.prototype.hasOwnProperty.call(top, key) && top[key]) || key); return; }
       const prev = c.path[i - 1];
       if (p && typeof p === 'object') { parts.push(key === 'town' && seat && (p.tag === 'signature' || HT.townCost[p.tag]) ? tbName(seat.region, p.tag) : p.tag); return; }
       if (key === 'recruits' && i === 1 && typeof p === 'number') { const r = (n.recruits || [])[p] || (o.recruits || [])[p]; parts.push(r && r.adventurer ? r.adventurer.name : '#' + (p + 1)); return; }
@@ -3622,12 +3800,13 @@ function chgList(o, n) {
       if (prev === 'attributes' && ATTR[p]) { parts.push(ATTR[p].label); return; }
       if (prev === 'hidden' && HIDDEN[p]) { parts.push(HIDDEN[p].label); return; }
       if ((prev === 'facilities' || prev === 'spec') && WING[p]) { parts.push(WING[p].label + (prev === 'spec' ? ` (${t('wingSpec').toLowerCase()})` : '')); return; }
-      parts.push((nice[key] && nice[key][p]) || p);
+      parts.push((Object.prototype.hasOwnProperty.call(nice, key) && Object.prototype.hasOwnProperty.call(nice[key], p) && nice[key][p]) || p);
     });
     const pv = v => (key === 'hall' && typeof v === 'string' && (HSPEC[v] || HCAP[v]) ? (HSPEC[v] || HCAP[v]).label : key === 'bonds' && typeof v === 'string' && names.has(v) ? names.get(v) : v);
     const last = c.path[c.path.length - 1];
     /* Lists the game keeps as raw records read better as names than as JSON. */
     const fv = v => {
+      if ((key === 'gearOrders' || last === 'kitFocus') && v && typeof v === 'object') return gpChgText(v);
       if (key === 'hall' && last === 'builds' && Array.isArray(v)) return v.length ? v.map(x => (x.target === 'hall' ? t('hallLevel') : WING[x.target] ? WING[x.target].label : x.target) + (x.spec && HSPEC[x.spec] ? ' - ' + HSPEC[x.spec].label : '') + ` (${t('buildEnds').toLowerCase()} ${x.completeDay})`).join(', ') : t('chgEmpty');
       if (key === 'town' && last === 'project' && v && typeof v === 'object') return seat ? townProjName(seat, v) : v.id;
       if (key === 'town' && last === 'districts' && Array.isArray(v)) return v.length ? v.map(d => seat ? d.map(x => tbName(seat.region, x)).join(' + ') : d.join(' + ')).join(', ') : t('chgEmpty');
@@ -3635,7 +3814,7 @@ function chgList(o, n) {
       if (key === 'town' && last === 'growth' && Array.isArray(v)) return v.length ? v.map(x => HT.sizes.label[x.size] || x.size).join(', ') : t('chgEmpty');
       return pv(v);
     };
-    return { group: grouped.includes(key) ? key : top[key] ? 'guild' : 'other', label: parts.join(' \u00B7 ') || key, a: fv(c.a), b: fv(c.b), kind: c.kind };
+    return { group: grouped.includes(key) ? key : Object.prototype.hasOwnProperty.call(top, key) ? 'guild' : 'other', label: parts.join(' \u00B7 ') || key, a: fv(c.a), b: fv(c.b), kind: c.kind };
   });
 }
 function changesHtml(o, n, summary) {
@@ -3845,11 +4024,31 @@ function onClick(e) {
       const nn = restoreEntries(gd.heroNotes, og.heroNotes, k => k === hid); if (nn === undefined) delete gd.heroNotes; else gd.heroNotes = nn;
       Object.keys(h).forEach(k => delete h[k]); Object.assign(h, o); toast(t('reverted')); render(); } break;
     case 'trait-del': if (h) { const id = a.dataset.id; h.traitIds = (h.traitIds || []).filter(x => x !== id); if (h.earnedTraitIds) h.earnedTraitIds = h.earnedTraitIds.filter(x => x !== id); render(); } break;
-    case 'outfit-open': if (gd) { S.modal = { type: 'outfit', o: { rarity: 'legendary', tier: 9, quality: 1.25, manifest: 'sovereign' }, slots: ['weapon', 'armour', 'trinket'], targets: heroKeys().filter(k => k[0] === 'r'), old: 'stash' }; S.modal.plan = outfitPlan(S.modal.o); renderModal(); } break;
+    case 'outfit-open': if (gd) { S.modal = { type: 'outfit', o: { rarity: 'legendary', tier: 9, quality: 1.25, manifest: 'sovereign' }, slots: ['weapon', 'armour', 'trinket'], targets: heroKeys().filter(k => k[0] === 'r'), old: 'stash', gp: { role: { tank: null, dps: null, healer: null }, hero: {} }, gpEdit: null, gpSave: true }; S.modal.plan = outfitPlan(S.modal.o, S.modal.gp); renderModal(); } break;
     case 'of-all': if (S.modal && S.modal.type === 'outfit') { S.modal.targets = heroKeys(); renderModal(); } break;
     case 'of-none': if (S.modal && S.modal.type === 'outfit') { S.modal.targets = []; renderModal(); } break;
-    case 'of-reroll': if (S.modal && S.modal.type === 'outfit') { S.modal.plan = outfitPlan(S.modal.o); renderModal(); } break;
+    case 'of-reroll': if (S.modal && S.modal.type === 'outfit') { S.modal.plan = outfitPlan(S.modal.o, S.modal.gp); renderModal(); } break;
     case 'of-do': outfitDo(); break;
+    case 'gp-open': if (S.modal && S.modal.type === 'outfit') { const v = a.dataset.gp; S.modal.gpEdit = S.modal.gpEdit === v ? null : v; renderModal(); focusBack(gpChipId(v)); } break;
+    case 'gp-done': if (S.modal && S.modal.type === 'outfit') { const v = S.modal.gpEdit; S.modal.gpEdit = null; renderModal(); focusBack(gpChipId(v)); } break;
+    case 'gp-move': if (S.modal && S.modal.type === 'outfit') {
+      const L = gpCur(S.modal), i = +a.dataset.i, d = +a.dataset.d, j = i + d;
+      if (L && Number.isInteger(i) && (d === 1 || d === -1) && i >= 0 && j >= 0 && j < L.order.length) {
+        [L.order[i], L.order[j]] = [L.order[j], L.order[i]]; gpApply(S.modal, L); renderModal();
+        const same = `gp-m${d < 0 ? 'u' : 'd'}${j}`, el = document.getElementById(same); focusBack(el && !el.disabled ? same : `gp-m${d < 0 ? 'd' : 'u'}${j}`);
+      } } break;
+    case 'gp-line': if (S.modal && S.modal.type === 'outfit') {
+      const L = gpCur(S.modal), d = +a.dataset.d;
+      if (L && (d === 1 || d === -1)) {
+        const w = clamp(L.wanted + d, 0, L.order.length);
+        if (w !== L.wanted) { L.wanted = w; gpApply(S.modal, L); renderModal(); const same = d < 0 ? 'gp-lu' : 'gp-ld', el = document.getElementById(same); focusBack(el && !el.disabled ? same : d < 0 ? 'gp-ld' : 'gp-lu'); }
+      } } break;
+    case 'gp-first': if (S.modal && S.modal.type === 'outfit') {
+      const L = gpCur(S.modal), grp = GEAR_GROUPS[a.dataset.grp];
+      if (L && grp) { L.order = [...grp, ...L.order.filter(k => !grp.includes(k))]; L.wanted = Math.max(L.wanted, grp.length); gpApply(S.modal, L); renderModal(); focusBack(a.id); }
+    } break;
+    case 'gp-reset': if (S.modal && S.modal.type === 'outfit' && gpTarget(S.modal)) { gpApply(S.modal, null); renderModal(); focusBack('gp-done'); } break;
+    case 'gp-asrole': if (S.modal && S.modal.type === 'outfit' && gpTarget(S.modal)) { gpApply(S.modal, 'role'); renderModal(); focusBack('gp-done'); } break;
     case 'trait-copy': if (h) { S.modal = { type: 'copytraits', hero: S.heroKey, traits: [...(h.traitIds || [])], targets: [], mode: 'add' }; renderModal(); } break;
     case 'ct-all': if (S.modal && S.modal.type === 'copytraits') { S.modal.targets = heroKeys().filter(k => k !== S.modal.hero); renderModal(); } break;
     case 'ct-none': if (S.modal && S.modal.type === 'copytraits') { S.modal.targets = []; renderModal(); } break;
@@ -3905,11 +4104,12 @@ function onChange(e) {
     }
     if (k === 'slot') { const i = m.slots.indexOf(v); if (el.checked && i < 0) m.slots.push(v); if (!el.checked && i >= 0) m.slots.splice(i, 1); renderModal(); return; }
     if (k === 'old') { m.old = v === 'drop' ? 'drop' : 'stash'; return; }
+    if (k === 'gpsave') { m.gpSave = !!el.checked; return; }
     if (k === 'rarity') m.o.rarity = RARITIES.includes(v) ? v : 'legendary';
     else if (k === 'tier') m.o.tier = clamp(Math.round(+v) || 1, 1, 9);
     else if (k === 'quality') m.o.quality = clamp(+v || 1, .75, 1.25);
     else if (k === 'manifest') m.o.manifest = MANIFEST[v] && v !== 'cursed' ? v : 'potent';
-    m.plan = outfitPlan(m.o); renderModal(); focusBack(el.id); return;
+    m.plan = outfitPlan(m.o, m.gp); renderModal(); focusBack(el.id); return;
   }
   if (el.dataset.ct && S.modal && S.modal.type === 'copytraits') {
     const m = S.modal, v = el.value;

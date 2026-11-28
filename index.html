@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tQDyoxx15GeTC5zSYHHosGTNZUd8zj/Wl6C9Pcx39PM='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UOjEP2aCcYNzMXLWBJqQYbSgEnHkSFcLDHsxIOrZUXQ='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Unofficial offline save editor and compendium for Dungeons & Dynasties.">
 <!--
@@ -537,6 +537,33 @@ ol.steps li { margin: 6px 0; }
 .aval .f-in { width: 48px; }
 .acap { position: absolute; right: 3px; bottom: 1px; font-size: 9px; line-height: 1; color: var(--ink-faint); cursor: help; }
 .acap.gift { color: var(--ink-good); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; font-size: 8px; }
+/* windows: resize from any edge, move by the title bar */
+.modal { position: relative; }
+.modal.sized { display: flex; flex-direction: column; margin: 0; max-width: none; }
+.modal.sized .modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.modal.sized .tp-list { max-height: none; flex: 1 1 auto; min-height: 120px; }
+.modal.sized .ct-list { max-height: none; }
+.modal.sized .cat-list { max-height: 40vh; }
+.modal-head { cursor: move; user-select: none; touch-action: none; }
+.modal-head button { cursor: pointer; }
+.mh { position: absolute; z-index: 3; touch-action: none; }
+.mh-n, .mh-s { left: 12px; right: 12px; height: 10px; cursor: ns-resize; }
+.mh-n { top: -5px; } .mh-s { bottom: -5px; }
+.mh-e, .mh-w { top: 12px; bottom: 12px; width: 10px; cursor: ew-resize; }
+.mh-e { right: -5px; } .mh-w { left: -5px; }
+.mh-ne, .mh-nw, .mh-se, .mh-sw { width: 18px; height: 18px; }
+.mh-ne { top: -6px; right: -6px; cursor: nesw-resize; } .mh-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.mh-nw { top: -6px; left: -6px; cursor: nwse-resize; } .mh-se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+.mh-se::after { content: ""; position: absolute; right: 8px; bottom: 8px; width: 7px; height: 7px; border-right: 2px solid var(--line-strong); border-bottom: 2px solid var(--line-strong); }
+/* copy traits */
+.ct-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+@media (max-width: 640px) { .ct-grid { grid-template-columns: 1fr; } }
+.ct-list { display: flex; flex-direction: column; gap: 4px; max-height: min(46vh, 420px); overflow: auto; padding-right: 2px; }
+.ct-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); cursor: pointer; font-size: 13.5px; }
+.ct-row input { accent-color: #a67a1e; }
+.ct-row .faint { font-size: 12px; }
+.ct-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+.ct-modes { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 </style>
 
 </head>
@@ -1598,7 +1625,7 @@ function adopt(save, kind, name, sigOk) {
   (save.guild.roster || []).forEach((h, i) => { S.origHeroes['r' + i] = heroSnapshot(h); });
   (save.guild.recruits || []).forEach((r, i) => { if (r && r.adventurer) S.origHeroes['t' + i] = heroSnapshot(r.adventurer); });
   S.heroKey = (save.guild.roster || []).length ? 'r0' : ((save.guild.recruits || []).length ? 't0' : null);
-  S.modal = null; S.confirmDel = null;
+  S.modal = null; S.confirmDel = null; S.genIds = new Set();
 }
 async function loadFile(file) {
   try {
@@ -1711,6 +1738,7 @@ function viewGuild() {
     <button class="btn" type="button" data-act="rest-all">${esc(t('restAll'))}</button>
     <button class="btn" type="button" data-act="morale-all">${esc(t('moraleAll'))}</button>
     <button class="btn" type="button" data-act="max-team">${esc(t('maxTeam'))}</button>
+    <button class="btn gold" type="button" data-act="outfit-open">${esc(t('outfit'))}</button>
   </div></div>`;
 }
 
@@ -1792,7 +1820,7 @@ function traitsSection(h) {
   const bt = beastTraitOf(h);
   return `<section class="sec"><h2 class="sec-title">${esc(t('traits'))} <small>${esc(t('traitsHint'))}</small></h2>
     <div class="chips">${own}${fromItems}${fromFlaw}</div>
-    <div class="add-row"><button type="button" class="btn-ink" data-act="trait-picker">${esc(t('addTrait'))}</button>${bt ? `<span class="hint" style="margin:0">${esc(t('beastTraitNote').replace('{t}', traitLabel(bt)))}</span>` : ''}</div></section>`;
+    <div class="add-row"><button type="button" class="btn-ink" data-act="trait-picker">${esc(t('addTrait'))}</button>${(h.traitIds || []).length && heroKeys().length > 1 ? `<button type="button" class="btn-ink" data-act="trait-copy">${esc(t('copyTraits'))}</button>` : ''}${bt ? `<span class="hint" style="margin:0">${esc(t('beastTraitNote').replace('{t}', traitLabel(bt)))}</span>` : ''}</div></section>`;
 }
 function stakesSection(h) {
   if (!h.stakes) return `<section class="sec"><h2 class="sec-title">${esc(t('stakes'))}</h2><p class="hint">${esc(t('noStakes'))}</p></section>`;
@@ -1900,7 +1928,7 @@ function viewStash() {
   const cards = st.map((it, i) => `<div class="icard ${esc(it.rarity)}"><span class="slot-kind" style="color:var(--text-faint)">${esc(T[S.lang].slots[it.slot] || it.slot)}</span>${itemBody(it)}
     <div class="slot-actions"><button type="button" class="btn small" data-act="stash-edit" data-idx="${i}">${esc(t('edit'))}</button><button type="button" class="btn small" data-act="stash-dup" data-idx="${i}">${esc(t('dup'))}</button>
     <button type="button" class="btn small danger" data-act="stash-del" data-idx="${i}">${esc(S.confirmDel === 'stash:' + it.id ? t('confirmDel') : t('del'))}</button></div></div>`).join('');
-  return `<div class="view-head"><div><h1 class="view-title">${esc(t('stashTitle'))}</h1><p class="view-lede">${esc(t('stashLede'))}</p></div><button class="btn gold" type="button" data-act="stash-new">${esc(t('newItem'))}</button></div>
+  return `<div class="view-head"><div><h1 class="view-title">${esc(t('stashTitle'))}</h1><p class="view-lede">${esc(t('stashLede'))}</p></div><button class="btn gold" type="button" data-act="stash-new">${esc(t('newItem'))}</button><button class="btn" type="button" data-act="outfit-open" style="margin-left:8px">${esc(t('outfit'))}</button></div>
   ${stashTabs()}${st.length ? `<div class="items-grid">${cards}</div>` : `<p class="muted">${esc(t('stashEmpty'))}</p>`}`;
 }
 
@@ -1918,12 +1946,75 @@ function blankItem(slot, kind) {
   const fam = FAMILIES.findIndex(f => f[0] === slot && (slot !== 'weapon' || f[2] === (kind || 'melee')) && !f[8]);
   return forgeItem({ family: fam, rarity: 'common', tier: 1, quality: 1, nameIdx: 0 });
 }
-function renderModal() { try { renderModalInner(); } catch (e) { showErr(e); } }
+/* A focused field that is removed while the window is redrawn can fire its own change event; the guard keeps that from redrawing inside a redraw. */
+let modalRendering = false;
+function renderModal() {
+  if (modalRendering) return;
+  modalRendering = true;
+  try { const root = $('#modalRoot'); const a = document.activeElement; if (a && a !== document.body && root.contains(a)) a.blur(); renderModalInner(); decorateModal(); } catch (e) { showErr(e); } finally { modalRendering = false; }
+}
+/* Windows resize from any edge or corner and move by the title bar; each kind of window keeps its size and place (in this browser). */
+const MODAL_MIN_W = 320, MODAL_MIN_H = 220;
+let MODAL_BOX = {};
+try { MODAL_BOX = JSON.parse(localStorage.getItem('ddle-modal-box') || '{}') || {}; } catch (e) { MODAL_BOX = {}; }
+const saveModalBox = () => { try { localStorage.setItem('ddle-modal-box', JSON.stringify(MODAL_BOX)); } catch (e) { /* storage unavailable */ } };
+let modalDrag = null, modalDragEnd = 0;
+function fitBox(b) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const width = Math.min(Math.max(MODAL_MIN_W, +b.width || 0), W), height = Math.min(Math.max(MODAL_MIN_H, +b.height || 0), H);
+  return { width, height, left: clamp(+b.left || 0, 0, Math.max(0, W - width)), top: clamp(+b.top || 0, 0, Math.max(0, H - height)) };
+}
+function setModalBox(el, b) { el.classList.add('sized'); Object.assign(el.style, { position: 'fixed', left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', margin: '0' }); }
+function decorateModal() {
+  const el = document.querySelector('#modalRoot .modal'); if (!el || !S.modal) return;
+  if (!el.querySelector('.mh')) el.insertAdjacentHTML('beforeend', ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map(d => `<div class="mh mh-${d}" data-mh="${d}" aria-hidden="true"></div>`).join(''));
+  const head = el.querySelector('.modal-head'); if (head) head.title = t('modalHint');
+  const b = MODAL_BOX[S.modal.type]; if (b) setModalBox(el, fitBox(b));
+}
+function onModalPointerDown(e) {
+  if (e.button !== 0 || !S.modal || !e.target.closest) return;
+  const el = e.target.closest('#modalRoot .modal'); if (!el) return;
+  const h = e.target.closest('[data-mh]'); const head = !h && e.target.closest('.modal-head');
+  if (!h && (!head || e.target.closest('button, input, select, textarea, a'))) return;
+  e.preventDefault();
+  const r = el.getBoundingClientRect();
+  modalDrag = { el, dir: h ? h.dataset.mh : 'move', x: e.clientX, y: e.clientY, start: { left: r.left, top: r.top, width: r.width, height: r.height }, type: S.modal.type, id: e.pointerId, moved: false };
+  try { (h || head).setPointerCapture(e.pointerId); } catch (er) { /* not supported */ }
+}
+function onModalPointerMove(e) {
+  const d = modalDrag; if (!d || e.pointerId !== d.id) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!d.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+  d.moved = true;
+  const s = d.start, b = { ...s };
+  if (d.dir === 'move') { b.left = s.left + dx; b.top = s.top + dy; }
+  else {
+    if (d.dir.includes('e')) b.width = Math.max(MODAL_MIN_W, s.width + dx);
+    if (d.dir.includes('s')) b.height = Math.max(MODAL_MIN_H, s.height + dy);
+    if (d.dir.includes('w')) { b.width = Math.max(MODAL_MIN_W, s.width - dx); b.left = s.left + s.width - b.width; }
+    if (d.dir.includes('n')) { b.height = Math.max(MODAL_MIN_H, s.height - dy); b.top = s.top + s.height - b.height; }
+  }
+  setModalBox(d.el, fitBox(b));
+}
+function onModalPointerUp(e) {
+  const d = modalDrag; if (!d || e.pointerId !== d.id) return;
+  modalDrag = null; if (!d.moved) return;
+  modalDragEnd = Date.now();
+  const r = d.el.getBoundingClientRect();
+  MODAL_BOX[d.type] = { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) }; saveModalBox();
+}
+function onModalDblClick(e) {
+  if (!S.modal || !e.target.closest) return;
+  const head = e.target.closest('#modalRoot .modal-head'); if (!head || e.target.closest('button')) return;
+  delete MODAL_BOX[S.modal.type]; saveModalBox(); renderModal();
+}
 function renderModalInner() {
   const root = $('#modalRoot');
   if (!S.modal) { root.innerHTML = ''; return; }
   if (S.modal.type === 'pick') { root.innerHTML = pickModal(); return; }
   if (S.modal.type === 'traits') { root.innerHTML = traitsModal(); return; }
+  if (S.modal.type === 'copytraits') { root.innerHTML = copyTraitsModal(); return; }
+  if (S.modal.type === 'outfit') { root.innerHTML = outfitModal(); return; }
   root.innerHTML = itemModal();
 }
 function itemModal() {
@@ -1977,7 +2068,7 @@ function itemModal() {
       <div><h3 class="panel-title">${esc(t('mods'))}</h3><div class="mods-table">${modRows}</div>
       ${unused.length ? `<div style="margin-top:8px"><button type="button" class="btn small" data-act="mod-add">${esc(t('addMod'))}</button></div>` : ''}</div>
       <div class="icard ${esc(it.rarity)}">${itemBody(it)}</div></div>
-    <div class="modal-foot"><button type="button" class="btn" data-act="modal-close">${esc(t('cancel'))}</button><button type="button" class="btn gold" data-act="item-save">${esc(t('save'))}</button></div></div></div>`;
+    <div class="modal-foot">${qtyField()}<button type="button" class="btn" data-act="modal-close">${esc(t('cancel'))}</button><button type="button" class="btn gold" data-act="item-save">${esc(t('save'))}</button></div></div></div>`;
 }
 function pickModal() {
   const m = S.modal; const h = heroByKey(m.hero); const need = CLASS_KIND[h.classId];
@@ -1991,9 +2082,9 @@ function pickModal() {
 
 /* ----- compendium ----- */
 function viewComp() {
-  const order = ['attrs', 'classes', 'races', 'traits', 'stakes', 'synergies', 'items', 'hall', 'progress', 'limits'];
+  const order = ['attrs', 'classes', 'races', 'beasts', 'traits', 'stakes', 'synergies', 'items', 'hall', 'progress', 'limits'];
   const tabs = order.map(k => `<button type="button" class="tab" role="tab" data-tab="${k}" aria-selected="${S.compTab === k}">${esc(T[S.lang].tabs[k])}</button>`).join('');
-  const body = { attrs: compAttrs, classes: compClasses, races: compRaces, traits: compTraits, stakes: compStakes, synergies: compSyn, items: compItems, hall: compHall, progress: compProgress, limits: compLimits }[S.compTab]();
+  const body = { attrs: compAttrs, classes: compClasses, races: compRaces, beasts: compBeasts, traits: compTraits, stakes: compStakes, synergies: compSyn, items: compItems, hall: compHall, progress: compProgress, limits: compLimits }[S.compTab]();
   return `<div class="view-head"><div><h1 class="view-title">${esc(t('compTitle'))}</h1><p class="view-lede">${esc(t('compLede'))}</p></div></div><div class="tabs" role="tablist">${tabs}</div><div id="compBody">${body}</div>`;
 }
 function compStakes() {
@@ -2150,7 +2241,6 @@ function compItems() {
 function compProgress() {
   const pl = S.lang === 'pl';
   const lv = Array.from({ length: 20 }, (_, i) => `<td>${i + 1}<br><span class="faint">${xpFor(i + 1)}</span></td>`).join('');
-  const beasts = BEASTS.map(b => `<tr><td class="tname u">${esc(b[0])}</td><td>${esc(CLASS[b[2]].name)} · ${esc(RACE[b[3]].name)}</td><td>${esc(traitLabel(b[4]))}</td><td>${esc(b[5].map(k => ATTR[k].label).join(', '))} (+4)</td><td>${esc(b[6].map(k => ATTR[k].label).join(', '))} (−4)</td></tr>`).join('');
   return `<div class="prose">
     <h3>CA, PA ${pl ? 'i gwiazdki' : 'and stars'}</h3><p>${pl ? 'CA (20-200) to obecna wartość bohatera, PA (do 200) to sufit. Gwiazdki = CA / 200 x 5, zaokrąglone do połówki. Doświadczenie podnosi CA (nie wyżej niż PA) i rozkłada przyrost na atrybuty. Przy tworzeniu bohatera atrybut = baza z CA (4 przy CA 30, 15 przy CA 200) x waga klasy + premia rasy + losowość, przycięte do 1-20.' : 'CA (20-200) is current worth, PA (up to 200) the ceiling. Stars = CA / 200 x 5, rounded to the half. Experience raises CA (never past PA) and spreads the gain across the attributes. At creation each attribute = a base from CA (4 at CA 30, 15 at CA 200) x the class weight + kindred bonus + chance, held to 1-20.'}</p>
     <h3>${pl ? 'Poziomy i doświadczenie' : 'Levels and experience'}</h3><p>${pl ? 'XP potrzebne na poziom L: ceil(0,9 x (L-1)^2 + 6 x (L-1)). Maks. poziom 20.' : 'XP needed for level L: ceil(0.9 x (L-1)^2 + 6 x (L-1)). Level 20 is the cap.'}</p></div>
@@ -2159,8 +2249,70 @@ function compProgress() {
     <h3>${pl ? 'Etapy kariery' : 'Career phases'}</h3><p>${pl ? 'Liczone z wieku w oknie kariery rasy: Greenhorn (do 10%), Rising (do 28%), Prime (do 45%), Seasoned (do 65%), Veteran (do 85%), Twilight. Po szczycie przychodzi Fade, czyli spadek CA i atrybutów z wiekiem.' : 'Worked out from age within the kindred\'s career window: Greenhorn (to 10%), Rising (to 28%), Prime (to 45%), Seasoned (to 65%), Veteran (to 85%), Twilight. After the peak comes the Fade, a slide in CA and attributes with age.'}</p>
     <h3>${pl ? 'Bezczynność' : 'Idleness'}</h3><p>${pl ? 'Do 40 dni bez pracy: Sharp. Od 40: Going stale. Od 120: Rusty. Między 40 a 120 dniem obrażenia i leczenie w walce spadają liniowo do -12%. Jedno wyjście (wyprawa, zadanie, praca) to naprawia.' : 'Up to 40 days without work: Sharp. From 40: Going stale. From 120: Rusty. Between day 40 and 120 damage and healing in fights fall steadily to -12%. One outing (a delve, quest or job) puts it right.'}</p>
     <h3>${pl ? 'Śluby i przekonania' : 'Vows and convictions'}</h3><p>${pl ? 'Spełniony ślub daje +10 morale (+15 dla wzniosłych albo ponowionych) i +2 lojalności (+3). Część ślubów ma cnotę (Brave, Iron-Willed, Stalwart, Professional), którą bohater dostaje jako cechę. Przekonania ciągną gildię w stronę honoru albo bezwzględności: liczy się przewaga jednych nad drugimi w drużynie plus czyny gildii. Od 12% gildia jest Honour-Leaning / Hard-Edged, od 30% An Honourable Guild / A Ruthless Guild.' : 'A kept vow gives +10 morale (+15 for lofty or re-sworn ones) and +2 loyalty (+3). Some vows carry a virtue (Brave, Iron-Willed, Stalwart, Professional) that the hero gains as a trait. Convictions pull the guild toward honour or ruthlessness: what counts is the lead one side has on the roster plus the guild\'s deeds. At 12% the guild reads Honour-Leaning / Hard-Edged, at 30% An Honourable Guild / A Ruthless Guild.'}</p>
-    <h3>Dungeonborn</h3><p>${pl ? 'Bestie przywiezione z lochów: stała klasa i rasa, +4 do czterech atrybutów, -4 do czterech, własna cecha, morale -12 (nie niżej niż 35), bez przekonania, wady i ślubu.' : 'Beasts brought back from the dark: a fixed class and kindred, +4 to four attributes, -4 to four, a kind trait, morale -12 (not below 35), and no conviction, flaw or vow.'}</p></div>
-    <div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>${pl ? 'Rodzaj' : 'Kind'}</th><th>${pl ? 'Klasa i rasa' : 'Class and kindred'}</th><th>${pl ? 'Cecha' : 'Trait'}</th><th>${pl ? 'Mocne' : 'Strong'}</th><th>${pl ? 'Słabe' : 'Weak'}</th></tr></thead><tbody>${beasts}</tbody></table></div>`;
+    <h3>Field Medic</h3><p>${pl ? 'Jedyna umiejętność, której bohater się uczy, zamiast mieć ją od urodzenia: kto wyniesie z lochu 8 towarzyszy, dostaje cechę Field Medic. Jeśli jego klasa nie leczy, w walce ma Field Dressing: leczenie z mocą 0,9 co 12 s, zasięg 90. Na stanowisko healera to go nie przenosi.' : 'The one ability a hero learns rather than is born with: carry 8 comrades home from the dark and the trait Field Medic follows. If their class cannot heal, they gain Field Dressing in a fight: a heal of 0.9 power every 12 s, range 90. It does not make them a healer.'}</p>
+    <h3>Dungeonborn</h3><p>${pl ? 'Bestie, które dołączają do gildii, mają własną zakładkę: Bestie.' : 'Beasts that join a guild have a tab of their own: Beasts.'}</p></div>`;
+}
+
+/* ----- compendium: Dungeonborn beasts (rules from the game's code, patch 0.307) ----- */
+/* Draw weight among random beasts (0 = never random), and what an empty weapon and armour slot shows. */
+const BEAST_INFO = {
+  Brute: { w: 1.5, kit: ['Mauling fists', 'Scarred hide'] }, Troll: { w: 1.4, kit: ['Claws and teeth', 'Knitting hide'] }, Drake: { w: 1.4, kit: ['Drake breath', 'Drake scales'] },
+  Gargoyle: { w: 1.4, kit: ['Stone fists', 'Stone skin'] }, Stalker: { w: 1.4, kit: ['Fangs', 'Matted pelt'] }, Myconid: { w: 1.2, kit: ['Spore cloud', 'Fungal cap'] },
+  Naga: { w: 1.2, kit: ['Venom fangs', 'Serpent scales'] }, Thrall: { w: 0, kit: ['Grave chains', 'Grave-worn mail'] }, Hag: { w: 0, kit: ['Long nails', 'Rag shawl'] },
+  Mimic: { w: 0, kit: ['Hinged jaws', 'Iron-banded lid'] }
+};
+function compBeasts() {
+  const pl = S.lang === 'pl';
+  const total = BEASTS.reduce((a, b) => a + ((BEAST_INFO[b[0]] || {}).w || 0), 0);
+  const draw = k => { const w = (BEAST_INFO[k] || {}).w || 0; return w ? num(w / total * 100, 1) + '%' : k === 'Mimic' ? (pl ? 'tylko pokonany Mimic' : 'only a beaten Mimic') : (pl ? 'tylko gildia Dungeonborn' : 'Dungeonborn guilds only'); };
+  const rows = BEASTS.map(b => `<tr><td class="tname u">${esc(b[0])}</td><td>${esc(b[1] === 'dps' ? 'DPS' : b[1])} · ${esc(CLASS[b[2]].name)}</td><td>${esc(RACE[b[3]].name)}</td><td><span class="tname" data-tip="trait:${esc(b[4])}">${esc(traitLabel(b[4]))}</span><br><span class="faint">${esc(descTrait(b[4]))}</span></td><td>${esc(b[5].map(k => ATTR[k].label).join(', '))}</td><td>${esc(b[6].map(k => ATTR[k].label).join(', '))}</td><td>${esc(draw(b[0]))}</td><td>${esc(((BEAST_INFO[b[0]] || {}).kit || ['-', '-']).join(' / '))}</td></tr>`).join('');
+  const src = pl ? [
+    ['Oczyszczona wyprawa (delve)', '(1% + 0,33% × udział half-orców, tieflingów, goliathów i dragonbornów w drużynie) ÷ (1 + bestie w drużynie). Bez bestii to 1-1,33%, z jedną bestią połowa. W gildii Dungeonborn liczą się tylko bestie przyjęte z lochu.', 'Średnia CA drużyny bez bestii + 12 do 40. Rodzaj losowy według tabeli wyżej, a po zabiciu bossa zgodny z bossem: brute = Brute, tyrant = Gargoyle, horror = Stalker, archfiend = Drake, summoner = Naga.'],
+    ['Pokonany Mimic w pokoju lochu', 'Zawsze, chyba że już czeka inna bestia: wtedy Mimic ucieka nocą.', 'Średnia CA drużyny bez bestii + 12 do 40. Można go przyjąć albo od razu odstawić jako Mimic Chest, jeśli gildia jeszcze go nie ma.'],
+    ['Gauntlet (Winter Lists), po odebraniu puli', '1 − (1 − p)^wygrane, gdzie p = 1% ÷ (1 + bestie w drużynie).', 'Jedna z bestii pokonanych w Gauntlecie.'],
+    ['Tablica w tawernie', '1% rekrutów; w gildii Dungeonborn 99%.', 'Średnia CA drużyny + 12 do 40 (w gildii Dungeonborn o 26 mniej), najlepszy potencjał z 1-4 losowań. Zbyt mocna jak na Twoją dywizję dostaje niższe CA. Odchodzi po 12-26 dniach.'],
+    ['Gildia Dungeonborn (opcja przy zakładaniu)', 'Cała drużyna startowa, coroczni aspiranci i prawie cała tawerna.', 'Thrall i Hag trafiają się tylko tu: 12,5% aspirantów, a w pierwszym roku co najmniej jeden. Cudowne dziecko naboru ma PA 190-200.'],
+    ['Potomek bestii-legendy', 'Gdy legenda gildii była bestią.', 'Potomek też jest bestią (rodzaj losowy).']
+  ] : [
+    ['A cleared delve', '(1% + 0.33% × the share of half-orcs, tieflings, goliaths and dragonborn on the roster) ÷ (1 + beasts on the roster). With no beasts 1-1.33%, with one beast half that. In a Dungeonborn guild only beasts bound from the dark count.', 'Average CA of the roster without beasts + 12 to 40. The kind is drawn from the table above; after a boss kill it follows the boss: brute = Brute, tyrant = Gargoyle, horror = Stalker, archfiend = Drake, summoner = Naga.'],
+    ['A Mimic beaten in a dungeon room', 'Always, unless another beast is already waiting: then the Mimic slips away in the night.', 'Average CA of the roster without beasts + 12 to 40. Bind it, or set it down at once as a Mimic Chest if the guild has none yet.'],
+    ['The Gauntlet (Winter Lists), after banking', '1 − (1 − p)^wins, where p = 1% ÷ (1 + beasts on the roster).', 'One of the beasts beaten in the Gauntlet.'],
+    ['The tavern board', '1% of recruits; 99% in a Dungeonborn guild.', 'Average roster CA + 12 to 40 (26 less in a Dungeonborn guild), the best potential of 1-4 draws. One too strong for your division gets a lower CA. It leaves after 12-26 days.'],
+    ['A Dungeonborn guild (founding option)', 'The whole founding roster, the yearly aspirants and nearly all of the tavern.', 'Thralls and Hags come only here: 12.5% of aspirants, and at least one in the first year. The intake prodigy has PA 190-200.'],
+    ['The heir of a beast legend', 'When the guild legend was a beast.', 'The heir is a beast too (of a random kind).']
+  ];
+  const rules = pl ? [
+    'Bestia to pełny członek drużyny: ma rolę, poziomy, ekwipunek, wiek i więzi, można ją wystawiać, nagradzać i stracić.',
+    'Siła: CA = podstawa ze źródła + 12 do 40 (45-195). PA zawsze co najmniej 12 ponad CA (do 200), więc na start jest surowa, ale ma wysoki sufit.',
+    'Rasa bazowa (kolumna Rasa) daje okno kariery, czyli wiek i starzenie, oraz skłonności atrybutów. Do tego +4 do czterech mocnych i −4 do czterech słabych atrybutów.',
+    'Morale na start −12 (nie mniej niż 35). Nie ma przekonania, wady ani ślubu (gra usuwa je przy wczytaniu), rodzinnego miasta, ojczyzny ani daru natury.',
+    'Cecha rodzaju wraca przy każdym wczytaniu, nawet jeśli ją usuniesz.',
+    'Pensja ×1,2, cena na rynku ×1,3. Zwykli bohaterowie nie podpiszą kontraktu z gildią Dungeonborn: ani z rynku, ani jako wędrowcy, ani w wymianie.',
+    'Praca w mieście: tylko noszenie (haul).',
+    'Ekwipunek nosi jak każdy bohater; pusty slot broni i pancerza pokazuje naturalną broń i skórę (ostatnia kolumna tabeli).',
+    'Naraz na decyzję może czekać tylko jedna bestia. Przyjęcie bez wolnego łóżka przepełnia Hall, a gra nie przesunie dnia, dopóki nie zwolnisz miejsca.',
+    'Mimic Chest: bestię Mimic, która jest w domu i nie jest wypożyczona, można w zakładce kontraktu odstawić jako skrzynię. Odchodzi z drużyny, jej ekwipunek wraca na stojaki, a skrzynia zwalnia z utrzymania 5 kolejnych przedmiotów i nie bierze pensji ani łóżka.',
+    'Wyprawa, Mimic i Gauntlet nie dają bestii, gdy karta gildii przyjmuje tylko jedną rasę albo tylko krewnych, albo obowiązuje zasada raised here; wyprawa i Gauntlet także przy wyzwaniu patrona Academy. Mimica można wtedy tylko odstawić jako skrzynię.',
+    'Imiona: każdy rodzaj ma własną listę 32-44 imion i przydomek (the Bound, the Tamed, the Broken i podobne).'
+  ] : [
+    'A beast is a full member of the roster: it takes a role, levels, wears gear, ages and forms bonds, and can be fielded, honoured and lost.',
+    'Strength: CA = the source\'s base + 12 to 40 (45-195). PA is always at least 12 above CA (up to 200): rough at first, with a high ceiling.',
+    'The base kindred (the Kindred column) sets the career window, so age and the Fade, and the attribute leanings. On top of that, +4 to four strong attributes and −4 to four weak ones.',
+    'Morale starts 12 lower (not below 35). No conviction, flaw or vow (the game strips them on load), no home town, no homeland and no natural gifts.',
+    'The kind trait comes back on every load, even if you remove it.',
+    'Wage ×1.2, market price ×1.3. Ordinary delvers will not sign for a Dungeonborn guild: not from the market, not as Wanderers and not in a swap.',
+    'Work in town: hauling only.',
+    'It wears gear like anyone else; an empty weapon or armour slot shows its natural weapon and hide (the last column of the table).',
+    'Only one beast can wait on your word at a time. Binding one with no free bed puts the hall over its beds, and the game will not turn the day until you free one.',
+    'The Mimic Chest: a bound Mimic that is at home and not on loan can be set down from its Contract tab. It leaves the roster, its kit goes back on the racks, and the chest keeps 5 more pieces free of upkeep, with no wage and no bed.',
+    'Delves, Mimics and the Gauntlet give no beasts while the guild\'s charter takes one kindred or kin only, or under the raised-here term; delves and the Gauntlet also not under the patron\'s Academy challenge. A Mimic can then only be set down as a chest.',
+    'Names: each kind has its own list of 32-44 names, plus an epithet (the Bound, the Tamed, the Broken and the like).'
+  ];
+  return `<div class="prose"><p>${pl ? 'Bestie (Dungeonborn) to potwory, które poddały się w lochu albo przyszły same i dołączyły do gildii. Zamiast rasy mają rodzaj; poniżej wszystkie dziesięć, skąd się biorą i jakie zasady ich dotyczą. Najedź na cechę, żeby zobaczyć jej działanie.' : 'Dungeonborn beasts are monsters that yielded in the dark, or walked in, and joined a guild. They carry a kind instead of a kindred; below are all ten, where they come from and the rules that apply to them. Hover a trait to see what it does.'}</p></div>
+  <div class="panel tbl-wrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>${pl ? 'Rodzaj' : 'Kind'}</th><th>${pl ? 'Rola i klasa' : 'Role and class'}</th><th>${pl ? 'Rasa' : 'Kindred'}</th><th>${pl ? 'Cecha rodzaju' : 'Kind trait'}</th><th>${pl ? 'Mocne (+4)' : 'Strong (+4)'}</th><th>${pl ? 'Słabe (−4)' : 'Weak (−4)'}</th><th>${pl ? 'Losowanie' : 'Draw'}</th><th>${pl ? 'Naturalna broń / skóra' : 'Natural weapon / hide'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h3 class="panel-title">${pl ? 'Skąd się biorą' : 'Where they come from'}</h3>
+  <div class="panel tbl-wrap" style="margin-bottom:14px"><table class="tbl"><thead><tr><th>${pl ? 'Źródło' : 'Source'}</th><th>${pl ? 'Szansa' : 'Chance'}</th><th>${pl ? 'Siła i uwagi' : 'Strength and notes'}</th></tr></thead><tbody>${src.map(r => `<tr><td class="tname">${esc(r[0])}</td><td class="desc">${esc(r[1])}</td><td class="desc">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="prose"><h3>${pl ? 'Zasady' : 'Rules'}</h3><ul>${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`;
 }
 
 /* ----- save ----- */
@@ -2234,7 +2386,7 @@ function addTraitTo(h, id, earned) {
 function traitPickList() {
   const m = S.modal, h = heroByKey(m.hero); if (!h) return '';
   const own = new Set(h.traitIds || []); const q = (m.q || '').toLowerCase().trim();
-  const list = TRAITS_SORTED.filter(tr => (!m.tone || tr.tone === m.tone) && (!m.cat || tr.cat === m.cat) && (!q || (tr.label + ' ' + descTrait(tr.id)).toLowerCase().includes(q)));
+  const list = TRAITS_SORTED.filter(tr => (!m.tone || tr.tone === m.tone) && (!m.cat || tr.cat === m.cat) && (!m.rar || tr.rar === m.rar) && (!q || (tr.label + ' ' + descTrait(tr.id)).toLowerCase().includes(q)));
   if (!list.length) return `<p class="muted">${esc(t('none'))}</p>`;
   return list.map(tr => {
     const has = own.has(tr.id); const cf = conflictsOf(tr.id); const repl = cf.filter(x => own.has(x));
@@ -2250,9 +2402,144 @@ function traitsModal() {
   const sel = (key, map) => `<select class="d-sel" id="tp-${key}" data-tp="${key}" aria-label="${esc(key)}"><option value="">${esc(t('all'))}</option>${Object.entries(map).map(([k, v]) => `<option value="${k}" ${m[key] === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
   return `<div class="veil" data-act="modal-veil"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="width:min(780px,100%)">
     <div class="modal-head"><h2 id="modal-title">${esc(t('traitsPick'))}: ${esc(h ? h.name : '')}</h2><button type="button" class="btn small ghost" data-act="modal-close" aria-label="${esc(t('close'))}">×</button></div>
-    <div class="modal-body"><div class="filters" style="margin:0"><input class="d-in" id="tp-q" data-tp="q" aria-label="${esc(t('search'))}" placeholder="${esc(t('search'))}" value="${esc(m.q || '')}">${sel('tone', T[S.lang].tones)}${sel('cat', T[S.lang].cats)}</div>
+    <div class="modal-body"><div class="filters" style="margin:0"><input class="d-in" id="tp-q" data-tp="q" aria-label="${esc(t('search'))}" placeholder="${esc(t('search'))}" value="${esc(m.q || '')}">${sel('tone', T[S.lang].tones)}${sel('cat', T[S.lang].cats)}${sel('rar', T[S.lang].rars)}</div>
       <div class="tp-list" id="tp-list">${traitPickList()}</div></div>
     <div class="modal-foot"><button type="button" class="btn gold" data-act="modal-close">${esc(t('close'))}</button></div></div></div>`;
+}
+/* Outfitting the roster in one click. Each hero gets, from the game's own item families, what the game itself would rate best
+   for them: its weights by role, the hero's gear priorities, the class's weapon type (x1.12 / x0.88) and the class an item favours. */
+const ROLE_GEAR_W = {
+  tank: { hpPct: 1, mitigation: 1, blockChance: .95, healTakenPct: .7, attackPct: .35, accuracy: .15, critChance: .1, healPct: 0 },
+  dps: { attackPct: 1, critChance: .85, accuracy: .6, hpPct: .25, mitigation: .2, blockChance: .2, healTakenPct: .2, healPct: 0 },
+  healer: { healPct: 1, hpPct: .5, mitigation: .45, healTakenPct: .4, blockChance: .25, attackPct: .2, accuracy: .1, critChance: .1 }
+};
+const GEAR_GROUPS = { health: ['hpPct', 'healTakenPct'], guard: ['mitigation', 'blockChance'], damage: ['attackPct', 'critChance', 'accuracy'], healing: ['healPct'] };
+function gearWeights(h) {
+  const role = h.role || (CLASS[h.classId] || {}).role || 'dps'; const base = ROLE_GEAR_W[role] || ROLE_GEAR_W.dps; const kf = h.kitFocus;
+  const ord = kf && kf.order ? kf.order : (!kf || (!kf.primary && !kf.secondary)) ? ((g().gearOrders || {})[role] || null) : null;
+  if (ord && Array.isArray(ord.order)) {
+    const seen = ord.order.filter((k, i) => MOD_KEYS.includes(k) && ord.order.indexOf(k) === i); const full = [...seen, ...MOD_KEYS.filter(k => !seen.includes(k))];
+    const wanted = clamp(Math.round(+ord.wanted || 0), 0, full.length); const w = {};
+    full.forEach((k, i) => { w[k] = i < wanted ? Math.max(.1, 1 - i * .12) : 0; }); return w;
+  }
+  if (!kf || (!kf.primary && !kf.secondary)) return base;
+  const top = Math.max(...Object.values(base)); const w = { ...base };
+  for (const [grp, mult] of [[kf.secondary, 1.25], [kf.primary, 1.6]]) if (grp && GEAR_GROUPS[grp]) for (const k of GEAR_GROUPS[grp]) w[k] = Math.max(base[k], top) * mult;
+  return w;
+}
+function gearScore(it, h) {
+  const need = CLASS_KIND[h.classId];
+  if (it.slot === 'weapon' && need && itemKind(it) !== need) return 0;
+  const w = gearWeights(h), m = it.mods || {}; let s = 0;
+  for (const k of MOD_KEYS) s += (+m[k] || 0) * (k === 'accuracy' ? 2.5 : 100) * (w[k] || 0);
+  let mult = 1;
+  if (it.slot === 'weapon' && need) { mult = 1.12; if (it.favours && it.favours.length) mult *= it.favours.includes(h.classId) ? 1.12 : .88; }
+  return (it.grantsTrait && !(h.traitIds || []).includes(it.grantsTrait) ? s * .4 : s) * mult;
+}
+function outfitItem(h, slot, o, used) {
+  const fams = FAMILIES.map((f, i) => [f, i]).filter(([f]) => f[0] === slot && (slot !== 'weapon' || f[2] === CLASS_KIND[h.classId]) && !(f[9] && NEG_TRAITS.has(f[9])) && !(f[8] && rIdx(o.rarity) < rIdx(f[8])));
+  const scored = fams.map(([, i]) => { const it = forgeItem({ family: i, rarity: o.rarity, tier: o.tier, quality: o.quality, manifest: o.manifest, nameIdx: 0 }); return [i, it ? gearScore(it, h) : 0]; }).filter(x => x[1] > 0);
+  if (!scored.length) return null;
+  const top = Math.max(...scored.map(x => x[1])); const cands = scored.filter(x => x[1] >= top * .98).map(x => x[0]);
+  const fi = cands[Math.floor(Math.random() * cands.length)]; const fam = FAMILIES[fi]; const ni = Math.floor(Math.random() * fam[4].length);
+  const it = forgeItem({ family: fi, rarity: o.rarity, tier: o.tier, quality: o.quality, manifest: o.manifest, nameIdx: ni });
+  if (!it.manifest && !it.grantsTrait) {
+    const bare = fam[4][ni]; const pres = RARITY_PREFIX[it.rarity].filter(pf => !pf.trim() || !bare.toLowerCase().startsWith(pf.trim().toLowerCase()));
+    if (pres.length) it.name = (pres[Math.floor(Math.random() * pres.length)] + bare).trim();
+  }
+  it.id = freshItemId(used);
+  return it;
+}
+function outfitPlan(o) {
+  const used = itemIdsInUse(g()); const plan = {};
+  for (const k of heroKeys()) { const h = heroByKey(k); plan[k] = {}; for (const s of ['weapon', 'armour', 'trinket']) plan[k][s] = outfitItem(h, s, o, used); }
+  return plan;
+}
+function outfitModal() {
+  const m = S.modal, o = m.o;
+  const opt = (v, cur, label) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(label)}</option>`;
+  const lvl = `<div class="form-grid">
+      <label class="fld"><span data-tip="fld:rarity">${esc(t('rarity'))}</span><select class="d-sel" id="of-rarity" data-of="rarity">${RARITIES.map(r => opt(r, o.rarity, r)).join('')}</select></label>
+      <label class="fld"><span data-tip="fld:tier">${esc(t('tier'))}</span><input class="d-in" type="number" min="1" max="9" step="1" id="of-tier" data-of="tier" value="${esc(o.tier)}"></label>
+      ${o.rarity === 'legendary' ? `<label class="fld"><span data-tip="fld:manifest">${esc(t('manifest'))}</span><select class="d-sel" id="of-manifest" data-of="manifest">${MANIFESTS.filter(x => x[0] !== 'cursed').map(x => opt(x[0], o.manifest, `${x[2]} (x${x[3]})`)).join('')}</select></label>`
+      : `<label class="fld"><span data-tip="fld:quality">${esc(t('quality'))} (0,75-1,25)</span><input class="d-in" type="number" min="0.75" max="1.25" step="0.01" id="of-quality" data-of="quality" value="${esc(o.quality)}"></label>`}
+      <div class="fld"><span>${esc(t('ofSlots'))}</span><div class="ct-modes">${['weapon', 'armour', 'trinket'].map(s => `<label class="chk"><input type="checkbox" data-of="slot" value="${s}" ${m.slots.includes(s) ? 'checked' : ''}> ${esc(T[S.lang].slots[s])}</label>`).join('')}</div></div>
+      <div class="fld"><span>${esc(t('ofOld'))}</span><div class="ct-modes"><label class="chk"><input type="radio" name="of-old" data-of="old" value="stash" ${m.old !== 'drop' ? 'checked' : ''}> ${esc(t('ofOldStash'))}</label><label class="chk"><input type="radio" name="of-old" data-of="old" value="drop" ${m.old === 'drop' ? 'checked' : ''}> ${esc(t('ofOldDrop'))}</label></div></div>
+    </div>`;
+  const cell = (k, s) => {
+    const it = m.slots.includes(s) && m.plan[k] ? m.plan[k][s] : null;
+    return it ? `<td><span class="it-name ${esc(it.rarity)}">${esc(it.name)}</span><br><span class="faint">${esc(Object.entries(it.mods || {}).map(([mk, v]) => modText(mk, v)).join(', '))}</span></td>` : '<td class="faint">-</td>';
+  };
+  const rows = heroKeys().map(k => {
+    const h = heroByKey(k); const c = CLASS[h.classId] || {};
+    return `<tr><td><label class="chk"><input type="checkbox" data-of="hero" value="${esc(k)}" ${m.targets.includes(k) ? 'checked' : ''}> <b>${esc(h.name)}</b></label><br><span class="faint">${esc((beastKind(h) || (RACE[h.raceId] || {}).name || h.raceId || '') + ' · ' + (c.name || h.classId || '') + (k[0] === 't' ? ' · ' + t('recruitsH') : ''))}</span></td>${['weapon', 'armour', 'trinket'].map(s => cell(k, s)).join('')}</tr>`;
+  }).join('');
+  return `<div class="veil" data-act="modal-veil"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="width:min(1080px,100%)">
+    <div class="modal-head"><h2 id="modal-title">${esc(t('ofTitle'))}</h2><button type="button" class="btn small ghost" data-act="modal-close" aria-label="${esc(t('close'))}">×</button></div>
+    <div class="modal-body"><p class="hint" style="margin:0">${esc(t('ofLede'))}</p>${lvl}
+      <div class="ct-head"><h3 class="panel-title" style="margin:0">${esc(t('ofPreview'))}</h3><span><button type="button" class="btn small" data-act="of-all">${esc(t('ctAll'))}</button> <button type="button" class="btn small" data-act="of-none">${esc(t('ctNone'))}</button></span></div>
+      <div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>${esc(t('ofHero'))}</th><th>${esc(T[S.lang].slots.weapon)}</th><th>${esc(T[S.lang].slots.armour)}</th><th>${esc(T[S.lang].slots.trinket)}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    <div class="modal-foot"><button type="button" class="btn" data-act="of-reroll" style="margin-right:auto">${esc(t('ofReroll'))}</button><button type="button" class="btn" data-act="modal-close">${esc(t('cancel'))}</button><button type="button" class="btn gold" id="of-do" data-act="of-do" ${m.targets.length && m.slots.length ? '' : 'disabled'}>${esc(t('ofDo').replace('{n}', m.targets.length))}</button></div></div></div>`;
+}
+function outfitDo() {
+  const m = S.modal; if (!m || m.type !== 'outfit' || !m.targets.length || !m.slots.length) return;
+  const gd = g(); gd.stash = gd.stash || []; const used = itemIdsInUse(gd); let heroes = 0, n = 0;
+  for (const k of m.targets) {
+    const h = heroByKey(k); if (!h) continue; h.equipment = h.equipment || {}; let any = false;
+    for (const s of m.slots) {
+      const src = m.plan[k] && m.plan[k][s]; if (!src) continue;
+      const it = JSON.parse(JSON.stringify(src)); if (used.has(it.id)) it.id = freshItemId(used); else used.add(it.id);
+      if (h.equipment[s] && m.old !== 'drop') gd.stash.push(h.equipment[s]);
+      h.equipment[s] = it; if (S.genIds) S.genIds.add(it.id); n++; any = true;
+    }
+    if (any) heroes++;
+  }
+  S.modal = null; render(); toast(t('ofDone').replace('{h}', heroes).replace('{i}', n));
+}
+
+/* Copying traits from one hero to others the player ticks. */
+function heroKeys() {
+  const gd = g();
+  return [...(gd.roster || []).map((_, i) => 'r' + i), ...(gd.recruits || []).map((r, i) => (r && r.adventurer ? 't' + i : null)).filter(Boolean)];
+}
+const ctReady = () => { const m = S.modal; return !!m && m.type === 'copytraits' && m.targets.length > 0 && (m.mode === 'replace' || m.traits.length > 0); };
+function copyTraitsModal() {
+  const m = S.modal, h = heroByKey(m.hero); if (!h) return '';
+  const others = heroKeys().filter(k => k !== m.hero);
+  const tRows = (h.traitIds || []).map(id => { const tr = TRAIT[id]; return `<label class="ct-row"><input type="checkbox" data-ct="trait" value="${esc(id)}" ${m.traits.includes(id) ? 'checked' : ''}><span class="tname ${tr ? tr.tone : ''}" data-tip="trait:${esc(id)}">${esc(traitLabel(id))}</span>${tr ? `<span class="faint">${esc(T[S.lang].rars[tr.rar] || '')}</span>` : ''}</label>`; }).join('');
+  const hRow = k => {
+    const x = heroByKey(k); const c = CLASS[x.classId] || {}; const r = RACE[x.raceId] || {}; const bk = beastKind(x);
+    return `<label class="ct-row"><input type="checkbox" data-ct="hero" value="${esc(k)}" ${m.targets.includes(k) ? 'checked' : ''}><b>${esc(x.name)}</b><span class="faint">${esc((bk || r.name || x.raceId || '') + ' · ' + (c.name || x.classId || '') + ' · ' + t('level') + ' ' + (x.level ?? '-'))}</span></label>`;
+  };
+  const ro = others.filter(k => k[0] === 'r'), rc = others.filter(k => k[0] === 't');
+  return `<div class="veil" data-act="modal-veil"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="width:min(860px,100%)">
+    <div class="modal-head"><h2 id="modal-title">${esc(t('ctTitle').replace('{name}', h.name))}</h2><button type="button" class="btn small ghost" data-act="modal-close" aria-label="${esc(t('close'))}">×</button></div>
+    <div class="modal-body"><div class="ct-grid">
+      <div><div class="ct-head"><h3 class="panel-title" style="margin:0">${esc(t('ctTraits'))}</h3></div><div class="ct-list">${tRows}</div></div>
+      <div><div class="ct-head"><h3 class="panel-title" style="margin:0">${esc(t('ctHeroes'))}</h3><span><button type="button" class="btn small" data-act="ct-all">${esc(t('ctAll'))}</button> <button type="button" class="btn small" data-act="ct-none">${esc(t('ctNone'))}</button></span></div>
+        <div class="ct-list">${ro.length ? `<p class="faint" style="margin:2px 0">${esc(t('rosterH'))}</p>${ro.map(hRow).join('')}` : ''}${rc.length ? `<p class="faint" style="margin:8px 0 2px">${esc(t('recruitsH'))}</p>${rc.map(hRow).join('')}` : ''}</div></div>
+    </div>
+    <div class="ct-modes"><label class="chk"><input type="radio" name="ct-mode" data-ct="mode" value="add" ${m.mode !== 'replace' ? 'checked' : ''}> ${esc(t('ctModeAdd'))}</label><label class="chk"><input type="radio" name="ct-mode" data-ct="mode" value="replace" ${m.mode === 'replace' ? 'checked' : ''}> ${esc(t('ctModeReplace'))}</label></div>
+    <p class="hint" style="margin:0">${esc(t('ctNote'))}</p></div>
+    <div class="modal-foot"><button type="button" class="btn" data-act="modal-close">${esc(t('cancel'))}</button><button type="button" class="btn gold" id="ct-do" data-act="ct-do" ${ctReady() ? '' : 'disabled'}>${esc(t('ctDo').replace('{n}', m.targets.length))}</button></div></div></div>`;
+}
+function copyTraitsDo() {
+  const m = S.modal; if (!ctReady()) return;
+  const src = heroByKey(m.hero); if (!src) return;
+  const ids = m.traits.filter(id => (src.traitIds || []).includes(id));
+  const earned = new Set(src.earnedTraitIds || []);
+  let n = 0;
+  for (const k of m.targets) {
+    const x = heroByKey(k); if (!x || x === src) continue;
+    if (m.mode === 'replace') {
+      const keep = beastTraitOf(x);
+      x.traitIds = keep && (x.traitIds || []).includes(keep) ? [keep] : [];
+      if (x.earnedTraitIds) x.earnedTraitIds = x.earnedTraitIds.filter(id => ids.includes(id));
+    }
+    ids.forEach(id => addTraitTo(x, id, earned.has(id)));
+    n++;
+  }
+  S.modal = null; render(); toast(t('ctDone').replace('{t}', ids.length).replace('{n}', n));
 }
 function refreshTraitList() {
   const el = document.getElementById('tp-list'); if (!el) return;
@@ -2418,6 +2705,7 @@ function commitItemField(f, el) {
     if (k === 'name') { if (v.trim()) it.name = v.trim(); el.value = it.name; refreshItemPreview(); return; }
     if (k === 'tier') { it.tier = clamp(Math.round(+v) || 1, ...LIM.tier); el.value = it.tier; refreshItemPreview(); return; }
     if (k === 'value') { it.value = clamp(Math.round(+v) || 0, ...LIM.value); el.value = it.value; refreshItemPreview(); return; }
+    if (k === 'qty') { const eq = m.target.kind === 'equip' || m.target.kind === 'new-equip'; m.qty = clamp(Math.round(+v) || 0, eq ? 0 : 1, QTY_MAX); el.value = m.qty; return; }
     if (k === 'quality') { it.quality = clamp(+v || 1, ...LIM.quality); el.value = it.quality; refreshItemPreview(); return; }
     if (k === 'rarity') {
       it.rarity = v;
@@ -2452,14 +2740,39 @@ function refreshItemPreview() {
 }
 function focusBack(id) { if (!id) return; const el = document.getElementById(id); if (el) el.focus(); }
 function closeModal() { S.modal = null; renderModal(); }
+/* The item window can make several identical pieces at once: in the stash or the shop "how many", on a hero extra pieces go to the stash. */
+const QTY_MAX = 50;
+function qtyField() {
+  const m = S.modal; const eq = m.target.kind === 'equip' || m.target.kind === 'new-equip';
+  return `<label class="inl" style="margin-right:auto"><span>${esc(eq ? t('qtyEquip') : t('qtyNew'))}</span><input class="d-in" style="width:76px" type="number" min="${eq ? 0 : 1}" max="${QTY_MAX}" step="1" id="it-qty" data-f="it:qty" value="${esc(m.qty ?? (eq ? 0 : 1))}"></label>`;
+}
+function itemIdsInUse(gd) {
+  const ids = new Set();
+  const add = it => { if (it && it.id) ids.add(it.id); };
+  (gd.stash || []).forEach(add); ((gd.shop && gd.shop.stock) || []).forEach(add);
+  allHeroes(gd).forEach(h => Object.values(h.equipment || {}).forEach(add));
+  return ids;
+}
+function freshItemId(used) { let id; do id = newId(); while (used.has(id)); used.add(id); return id; }
 function saveItemModal() {
-  const m = S.modal; const it = m.item; const gd = g();
-  if (m.target.kind === 'shop') ensureShop(gd).stock[m.target.idx] = it;
-  else if (m.target.kind === 'new-shop') ensureShop(gd).stock.push(it);
-  else if (m.target.kind === 'stash') gd.stash[m.target.idx] = it;
-  else if (m.target.kind === 'new-stash') { gd.stash = gd.stash || []; gd.stash.push(it); }
-  else { const h = heroByKey(m.target.hero); h.equipment = h.equipment || {}; h.equipment[m.target.slot] = it; }
+  const m = S.modal; const it = m.item; const gd = g(); const kind = m.target.kind;
+  const eq = kind === 'equip' || kind === 'new-equip';
+  const extra = eq ? clamp(m.qty || 0, 0, QTY_MAX) : clamp(m.qty || 1, 1, QTY_MAX) - 1;
+  if (kind === 'shop') ensureShop(gd).stock[m.target.idx] = it;
+  else if (kind === 'new-shop') ensureShop(gd).stock.push(it);
+  else if (kind === 'stash') gd.stash[m.target.idx] = it;
+  else if (kind === 'new-stash') { gd.stash = gd.stash || []; gd.stash.push(it); }
+  else { const h = heroByKey(m.target.hero); h.equipment = h.equipment || {}; h.equipment[m.target.slot] = it; if (kind === 'new-equip' && S.genIds) S.genIds.add(it.id); }
+  if (extra > 0) {
+    const used = itemIdsInUse(gd);
+    const copies = Array.from({ length: extra }, () => { const c = JSON.parse(JSON.stringify(it)); c.id = freshItemId(used); return c; });
+    if (kind === 'shop') ensureShop(gd).stock.splice(m.target.idx + 1, 0, ...copies);
+    else if (kind === 'new-shop') ensureShop(gd).stock.push(...copies);
+    else if (kind === 'stash') gd.stash.splice(m.target.idx + 1, 0, ...copies);
+    else { gd.stash = gd.stash || []; gd.stash.push(...copies); }
+  }
   S.modal = null; render();
+  if (extra > 0) toast(t('qtyDone').replace('{n}', extra + 1));
 }
 /* ---------------- hall, town, bonds, notes, shop and the change list ---------------- */
 /* Game data below is read from the game's own files (patch 0.307 of 27 November 2026, save versions 26-27). English texts are the game's own. */
@@ -2637,6 +2950,27 @@ Object.assign(T.en, {
   compHallWings: 'Hall wings and their specialisations', compHallCaps: 'Hall capstones', compTownB: 'Town buildings', compTownSig: 'Regional signature buildings', compHallRules: 'Rules'
 });
 T.pl.tabs.hall = 'Hall i miasto'; T.en.tabs.hall = 'Hall & town';
+T.pl.tabs.beasts = 'Bestie'; T.en.tabs.beasts = 'Beasts';
+Object.assign(T.pl, {
+  copyTraits: 'Kopiuj cechy do innych…', ctTitle: 'Kopiuj cechy: {name}', ctTraits: 'Które cechy', ctHeroes: 'Do kogo', ctAll: 'Zaznacz wszystkich', ctNone: 'Odznacz',
+  ctModeAdd: 'Dodaj do ich cech', ctModeReplace: 'Zastąp ich cechy tymi', ctDo: 'Kopiuj ({n})', ctDone: 'Cechy skopiowane: {t}, bohaterowie: {n}.',
+  ctNote: 'Sprzeczne cechy (np. Brave i Cowardly) zostaną zastąpione tak samo jak przy dodawaniu jednej cechy. Przy zastępowaniu bestia zachowuje cechę swojego rodzaju, bo gra i tak ją przywraca.',
+  outfit: 'Wyposaż drużynę…', ofTitle: 'Wyposaż drużynę', ofSlots: 'Sloty', ofOld: 'Obecny ekwipunek', ofOldStash: 'do schowka', ofOldDrop: 'usuń', ofHero: 'Bohater',
+  ofPreview: 'Kto i co dostanie', ofReroll: 'Losuj nazwy i warianty', ofDo: 'Wyposaż ({n})', ofDone: 'Wyposażeni bohaterowie: {h}, nowe przedmioty: {i}.',
+  ofLede: 'Każdy zaznaczony bohater dostaje z rodzin przedmiotów gry to, co gra oceniłaby dla niego najwyżej: według roli, priorytetów sprzętu, typu broni klasy i klasy, którą przedmiot preferuje. Nazwy są losowane z nazw gry, a przy wyrównanej ocenie także rodzina. Przedmioty przeklęte i dające negatywne cechy są pomijane. Poziom, tier i jakość ustawiasz dla wszystkich naraz.',
+  qtyNew: 'Ile sztuk', qtyEquip: 'Dodatkowo do schowka', qtyDone: 'Gotowe: takich samych przedmiotów {n}.',
+  modalHint: 'Przeciągnij nagłówek, żeby przesunąć okno; brzegi i rogi zmieniają rozmiar; dwuklik na nagłówku przywraca domyślny.'
+});
+Object.assign(T.en, {
+  copyTraits: 'Copy traits to others…', ctTitle: 'Copy traits: {name}', ctTraits: 'Which traits', ctHeroes: 'To whom', ctAll: 'Select all', ctNone: 'Clear',
+  ctModeAdd: 'Add to their traits', ctModeReplace: 'Replace their traits with these', ctDo: 'Copy ({n})', ctDone: 'Traits copied: {t}, heroes: {n}.',
+  ctNote: 'Clashing traits (for example Brave and Cowardly) are replaced the same way as when you add one trait. When replacing, a beast keeps its kind trait, since the game puts it back anyway.',
+  outfit: 'Outfit the roster…', ofTitle: 'Outfit the roster', ofSlots: 'Slots', ofOld: 'Current gear', ofOldStash: 'to the stash', ofOldDrop: 'discard', ofHero: 'Hero',
+  ofPreview: 'Who gets what', ofReroll: 'Reroll names and variants', ofDo: 'Outfit ({n})', ofDone: 'Heroes outfitted: {h}, new items: {i}.',
+  ofLede: 'Every ticked hero gets, from the game\'s item families, what the game itself would rate best for them: by role, gear priorities, the class\'s weapon type and the class an item favours. Names are drawn from the game\'s names, and so is the family when two rate about the same. Cursed items and items that grant a negative trait are left out. Rarity, tier and quality are set for everyone at once.',
+  qtyNew: 'How many', qtyEquip: 'Extra copies to stash', qtyDone: 'Done: {n} identical items.',
+  modalHint: 'Drag the title bar to move the window; edges and corners resize it; double-click the title bar to reset the size.'
+});
 Object.assign(FT, {
   hallLevel: { pl: ['Poziom Hallu', 'Od 1 do 6. Daje łóżka (6 + 3 na poziom, w Grand Circle i wyżej jeszcze 3) i ekipy budowlane: 1 na poziomach 1-2, 2 na 3-4, 3 na 5-6. Edytor nie zejdzie poniżej liczby łóżek potrzebnej drużynie, bo gra nie przechodzi wtedy do następnego dnia. W grze kolejny poziom kosztuje 1000 złota x obecny poziom i wymaga renomy: 60, 130, 230, 360, 530.'], en: ['Hall level', '1 to 6. It gives beds (6 + 3 a level, and 3 more in the Grand Circle and above) and building crews: 1 at levels 1-2, 2 at 3-4, 3 at 5-6. The editor will not go below the beds the roster needs, because the game does not turn the day then. In the game the next level costs 1000 gold x the current level and needs renown: 60, 130, 230, 360, 530.'] },
   wingLevel: { pl: ['Poziom skrzydła', 'Od 0 do 3 (Counting House gildii bez miasta do 4). Counting House nie schodzi poniżej 1, bo gra przywraca go przy wczytaniu. W grze kolejny poziom kosztuje 600 złota x (poziom + 1), a poziomy 2 i 3 wymagają renomy 60 i 230.'], en: ['Wing level', '0 to 3 (the Counting House of a guild without a town goes to 4). The Counting House never goes below 1: the game puts it back on load. In the game the next level costs 600 gold x (level + 1), and levels 2 and 3 need 60 and 230 renown.'] },
@@ -3349,7 +3683,29 @@ function compHall() {
     <div class="prose"><h3>${esc(t('compHallWings'))}</h3></div>${tbl([t('name'), ''], wings)}
     <div class="prose"><h3>${esc(t('compHallCaps'))}</h3></div>${tbl([t('name'), ''], caps)}
     <div class="prose"><h3>${esc(t('compTownB'))}</h3></div>${tbl([t('name'), t('townRegion'), t('townNeeds'), t('townCostH'), t('townRank')], town)}
-    <div class="prose"><h3>${esc(t('compTownSig'))}</h3></div>${tbl([t('townRegion'), t('name'), t('townMeter'), ''], sigs)}`;
+    <div class="prose"><h3>${esc(t('compTownSig'))}</h3></div>${tbl([t('townRegion'), t('name'), t('townMeter'), ''], sigs)}${compHallExtras(tbl)}`;
+}
+
+/* Staff, Academy, Library, districts and streets (patches 0.303-0.307). */
+function compHallExtras(tbl) {
+  const pl = S.lang === 'pl';
+  const roles = Object.values(ROLE_TXT).map(r => `<tr><td class="tname u">${esc(r.label)}</td><td class="desc">${esc((pl ? r.pl : r.en)[0])}</td><td class="desc">${esc((pl ? r.pl : r.en)[1])}</td></tr>`).join('');
+  const books = BOOKS.map(id => `<tr><td class="tname u">${esc(BOOK_TXT[id].name)}</td><td class="desc">${esc(pl ? BOOK_TXT[id].pl : BOOK_TXT[id].en)}</td></tr>`).join('');
+  const staff = pl
+    ? ['Każdy specjalista ma umiejętność 1-100. Ranga liczy się z niej: rare od 50, mythic od 72, legendary od 88. Każdy punkt wzmacnia premię roli.', 'Pensja płatna co 6 dni rośnie razem z umiejętnością. Umowa ma lata, które co rok spadają o 1.', 'Raz w roku specjalista może pójść na naukę: wraca po kilku dniach z wyższą umiejętnością (i wyższą pensją).', 'Clerk otwiera rynek transferowy i nie daje premii.']
+    : ['Every specialist has a skill of 1-100. Their grade follows it: rare from 50, mythic from 72, legendary from 88. Every point strengthens the role\'s bonus.', 'The wage, paid every 6 days, rises with the skill. The contract has years that drop by 1 each year.', 'Once a year a specialist can go off to study and comes back after some days with a higher skill (and a higher wage).', 'The Clerk opens the transfer market and gives no bonus.'];
+  const acad = pl
+    ? 'Dobre imię Akademii (0-100, start 30): Spoken of poorly poniżej 20, Little known od 20, Known od 40, Respected od 60, Renowned od 80. Każdy punkt zwiększa szanse aspirantów, przy 100 o 15%. Inwestycja kosztuje co 30 dni 1500 / 1200 / 900 / 650 / 450 / 300 złota zależnie od dywizji (1-6), w trybie Long Year połowę; z nią imię rośnie o 1 zamiast spadać o 1.'
+    : 'The Academy\'s name (0-100, 30 at the start): Spoken of poorly below 20, Little known from 20, Known from 40, Respected from 60, Renowned from 80. Every point raises the aspirants\' chances, by 15% at 100. The investment costs 1500 / 1200 / 900 / 650 / 450 / 300 gold every 30 days by division (1-6), half on the Long Year; with it the name rises by 1 instead of falling by 1.';
+  const lib = pl
+    ? 'The Grudge Ledger stoi na półce zawsze, gdy jest Library. Dwie pozostałe księgi trzeba spisać: 30 dni (15 na randze 2), na randze 3 dwie naraz. Uszkodzona albo nieopłacona Library nie działa.'
+    : 'The Grudge Ledger is always on the shelf once the Library stands. The other two books have to be written: 30 days (15 at rank 2), two at once at rank 3. A damaged or unpaid Library does nothing.';
+  const dist = pl
+    ? 'Tylko Great City (12 działek po 2 budynki): dwa budynki na jednej działce można podnieść do dzielnicy; oba działają o 20% mocniej, dopóki oba stoją. Koszt n-tej dzielnicy (licząc od 0): 60 000 × (1 + n/3) złota, zaokrąglone do 1000, i 96 + 16n pracy. Ulica (community): każda ranga dodaje 2 domy, w których mogą zamieszkać emeryci gildii i sklepy; w grze ulica musi być najpierw pełna.'
+    : 'Great City only (12 plots of 2 buildings): two buildings on one plot can be raised into a district; both work 20% stronger while both stand. The n-th district (counting from 0) costs 60,000 × (1 + n/3) gold, rounded to 1000, and 96 + 16n labour. A street (community): each rank adds 2 homes where the guild\'s retirees and shops can settle; in the game the street must be full first.';
+  return `<div class="prose"><h3>${pl ? 'Personel (Guild Council)' : 'Staff (the Guild Council)'}</h3><ul>${staff.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${tbl([pl ? 'Rola' : 'Role', pl ? 'Opis' : 'What they do', pl ? 'Działanie' : 'Effect'], roles)}
+    <div class="prose"><h3>${pl ? 'Akademia' : 'The Academy'}</h3><p>${esc(acad)}</p><h3>${pl ? 'Biblioteka (Library)' : 'The Library'}</h3><p>${esc(lib)}</p></div>${tbl([pl ? 'Księga' : 'Book', pl ? 'Działanie' : 'Effect'], books)}
+    <div class="prose"><h3>${pl ? 'Dzielnice i ulice' : 'Districts and streets'}</h3><p>${esc(dist)}</p></div>`;
 }
 
 /* ----- events ----- */
@@ -3470,7 +3826,7 @@ function onClick(e) {
   const lb = e.target.closest('[data-lang]'); if (lb) { S.lang = lb.dataset.lang; try { localStorage.setItem('ddle-lang', S.lang); } catch (er) { /* ignore */ } render(); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act; const h = curHero(); const gd = S.save ? g() : null;
-  if (act === 'modal-veil') { if (e.target === a) closeModal(); return; }
+  if (act === 'modal-veil') { if (e.target === a && Date.now() - modalDragEnd > 400) closeModal(); return; }
   if (addonClick(act, a)) return;
   switch (act) {
     case 'open': $('#fileIn').click(); break;
@@ -3481,7 +3837,7 @@ function onClick(e) {
     case 'heal': if (h) { h.injury = null; render(); } break;
     case 'revert': if (h && S.origHeroes[S.heroKey]) { const o = JSON.parse(S.origHeroes[S.heroKey]);
       const items = e => Object.values(e || {}).filter(Boolean); const back = new Set(items(o.equipment).map(x => x.id));
-      const loose = items(h.equipment).filter(x => !back.has(x.id));
+      const loose = items(h.equipment).filter(x => !back.has(x.id) && !(S.genIds && S.genIds.has(x.id)));
       gd.stash = (gd.stash || []).filter(x => !back.has(x.id)).concat(loose);
       allHeroes(gd).forEach(x => { if (x !== h && x.equipment) for (const s of Object.keys(x.equipment)) if (x.equipment[s] && back.has(x.equipment[s].id)) delete x.equipment[s]; });
       const og = S.origG || {}; const hid = o.id;
@@ -3489,6 +3845,15 @@ function onClick(e) {
       const nn = restoreEntries(gd.heroNotes, og.heroNotes, k => k === hid); if (nn === undefined) delete gd.heroNotes; else gd.heroNotes = nn;
       Object.keys(h).forEach(k => delete h[k]); Object.assign(h, o); toast(t('reverted')); render(); } break;
     case 'trait-del': if (h) { const id = a.dataset.id; h.traitIds = (h.traitIds || []).filter(x => x !== id); if (h.earnedTraitIds) h.earnedTraitIds = h.earnedTraitIds.filter(x => x !== id); render(); } break;
+    case 'outfit-open': if (gd) { S.modal = { type: 'outfit', o: { rarity: 'legendary', tier: 9, quality: 1.25, manifest: 'sovereign' }, slots: ['weapon', 'armour', 'trinket'], targets: heroKeys().filter(k => k[0] === 'r'), old: 'stash' }; S.modal.plan = outfitPlan(S.modal.o); renderModal(); } break;
+    case 'of-all': if (S.modal && S.modal.type === 'outfit') { S.modal.targets = heroKeys(); renderModal(); } break;
+    case 'of-none': if (S.modal && S.modal.type === 'outfit') { S.modal.targets = []; renderModal(); } break;
+    case 'of-reroll': if (S.modal && S.modal.type === 'outfit') { S.modal.plan = outfitPlan(S.modal.o); renderModal(); } break;
+    case 'of-do': outfitDo(); break;
+    case 'trait-copy': if (h) { S.modal = { type: 'copytraits', hero: S.heroKey, traits: [...(h.traitIds || [])], targets: [], mode: 'add' }; renderModal(); } break;
+    case 'ct-all': if (S.modal && S.modal.type === 'copytraits') { S.modal.targets = heroKeys().filter(k => k !== S.modal.hero); renderModal(); } break;
+    case 'ct-none': if (S.modal && S.modal.type === 'copytraits') { S.modal.targets = []; renderModal(); } break;
+    case 'ct-do': copyTraitsDo(); break;
     case 'trait-picker': if (h) { S.modal = { type: 'traits', hero: S.heroKey, q: '', tone: '', cat: '' }; renderModal(); const q = document.getElementById('tp-q'); if (q) q.focus(); } break;
     case 'tp-add': { const hh = heroByKey(S.modal && S.modal.hero); if (hh) { addTraitTo(hh, a.dataset.id); renderMain(); refreshTraitList(); toast(`${t('added')}: ${traitLabel(a.dataset.id)}`); } break; }
     case 'vow-keep': if (h) { keepVow(h); renderMain(); } break;
@@ -3531,6 +3896,28 @@ function onChange(e) {
   if (el.dataset.savslot) { S.savSlot = +el.value || null; S.confirmDl = null; renderMain(); focusBack(el.id); return; }
   if (el.dataset.y) { commitY(el); return; }
   if (el.dataset.x) { commitX(el); return; }
+  if (el.dataset.of && S.modal && S.modal.type === 'outfit') {
+    const m = S.modal, k = el.dataset.of, v = el.value;
+    if (k === 'hero') {
+      const i = m.targets.indexOf(v); if (el.checked && i < 0) m.targets.push(v); if (!el.checked && i >= 0) m.targets.splice(i, 1);
+      const b = document.getElementById('of-do'); if (b) { b.disabled = !m.targets.length || !m.slots.length; b.textContent = t('ofDo').replace('{n}', m.targets.length); }
+      return;
+    }
+    if (k === 'slot') { const i = m.slots.indexOf(v); if (el.checked && i < 0) m.slots.push(v); if (!el.checked && i >= 0) m.slots.splice(i, 1); renderModal(); return; }
+    if (k === 'old') { m.old = v === 'drop' ? 'drop' : 'stash'; return; }
+    if (k === 'rarity') m.o.rarity = RARITIES.includes(v) ? v : 'legendary';
+    else if (k === 'tier') m.o.tier = clamp(Math.round(+v) || 1, 1, 9);
+    else if (k === 'quality') m.o.quality = clamp(+v || 1, .75, 1.25);
+    else if (k === 'manifest') m.o.manifest = MANIFEST[v] && v !== 'cursed' ? v : 'potent';
+    m.plan = outfitPlan(m.o); renderModal(); focusBack(el.id); return;
+  }
+  if (el.dataset.ct && S.modal && S.modal.type === 'copytraits') {
+    const m = S.modal, v = el.value;
+    if (el.dataset.ct === 'mode') m.mode = v === 'replace' ? 'replace' : 'add';
+    else { const list = el.dataset.ct === 'trait' ? m.traits : m.targets; const i = list.indexOf(v); if (el.checked && i < 0) list.push(v); if (!el.checked && i >= 0) list.splice(i, 1); }
+    const b = document.getElementById('ct-do'); if (b) { b.disabled = !ctReady(); b.textContent = t('ctDo').replace('{n}', m.targets.length); }
+    return;
+  }
   if (el.dataset.f) commitField(el);
 }
 
@@ -3599,6 +3986,12 @@ function boot() {
   });
   document.addEventListener('scroll', hideTip, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.modal) closeModal(); hideTip(); } });
+  document.addEventListener('pointerdown', onModalPointerDown);
+  document.addEventListener('pointermove', onModalPointerMove);
+  document.addEventListener('pointerup', onModalPointerUp);
+  document.addEventListener('pointercancel', onModalPointerUp);
+  document.addEventListener('dblclick', onModalDblClick);
+  window.addEventListener('resize', () => { const el = document.querySelector('#modalRoot .modal.sized'); if (el && S.modal && MODAL_BOX[S.modal.type]) setModalBox(el, fitBox(MODAL_BOX[S.modal.type])); });
   let dragDepth = 0; const veil = $('#dropVeil');
   window.addEventListener('dragenter', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { dragDepth++; veil.textContent = t('drop'); veil.hidden = false; } });
   window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) veil.hidden = true; });

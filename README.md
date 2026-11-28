@@ -17,11 +17,12 @@ Shared with the developer's permission.
 
 - **Heroes** (roster and tavern recruits): name, age, level, CA and PA, all 30 attributes and 7 hidden attributes, morale, condition, stress, fatigue, contract years and wage, injuries.
 - **Yard limits and natural gifts**: every attribute box shows how far training can raise it (worked out from PA, class and kindred the way the game does it). A value set above that limit is marked as a natural gift, which the game keeps.
-- **Traits**: add or remove traits from a searchable list with every trait's description. Clashing traits (for example Brave and Cowardly) are handled the way the game handles them.
+- **Traits**: add or remove traits from a searchable list with every trait's description, filtered by tone, category or rarity. Clashing traits (for example Brave and Cowardly) are handled the way the game handles them. Copy one hero's traits to any others you tick, added to theirs or in place of them.
 - **Conviction, flaw and vow**: pick any of the game's 55 convictions, 54 flaws and 75 vows. Each one comes with its description, how a vow is kept, and its reward. You can also mark a vow as kept, with the game's reward.
 - **Moves**: class (and with it the signature move and second calling), and the Grizzled choice: deeper move, second calling or gift.
 - **Bonds and notes**: the bond between any two delvers on the roster (-100 to 100), partners, kin and mentor, with the game's own rules (kin cannot be partners, one partner each), and the note the game shows on the delver's sheet.
-- **Items**: edit everything about an item, or forge one from the game's own templates with the game's formulas. There is a searchable catalog of every item the game can drop, and you can move items between heroes and the stash. Cursed items are marked, and the editor can take them off.
+- **Items**: edit everything about an item, or forge one from the game's own templates with the game's formulas. There is a searchable catalog of every item the game can drop, and you can move items between heroes and the stash. Make several identical pieces at once. Cursed items are marked, and the editor can take them off.
+- **Outfit the roster** in one click: every hero you tick gets the gear the game itself would rate best for them (by role, gear priorities, the class's weapon type and the class an item favours), at the rarity, tier and quality you choose, with names drawn from the game's own. Cursed items and items with negative traits are left out.
 - **Quartermaster's shop**: edit, forge or remove what is on this season's rack, or take an item to the stash for free.
 - **Guild**: name, gold, renown, plus quick actions for the whole roster.
 - **Guild Hall**: the hall's level, every wing's level and specialisation, the capstone, and work in progress (move the completion day, finish it now, or stop it with the game's refund). Beds count the Grand Circle the way the game does.
@@ -31,7 +32,8 @@ Shared with the developer's permission.
 - **Districts, streets and the Library**: raise two buildings on one plot into a district (Great City only, on the same plots the game uses), raise a street into a community, and choose which books stand on the Library's shelf.
 - **Quick max buttons** that stay within the values the game accepts (attributes 20, CA and PA 200, hall 6, wings 3, staff skill 100, and so on).
 - **Full list of changes** on the Save page: every value you changed, old and new, grouped by area, before you download anything.
-- **Compendium**: attributes, classes, kindreds, all traits, convictions, flaws and vows, synergies, items and modifiers, growth and career rules, hall wings with their specialisations and capstones, town buildings and regional signature buildings, and a table of every limit.
+- **Compendium**: attributes, classes, kindreds, Dungeonborn beasts (all ten kinds, where they come from and the rules for them), all traits, convictions, flaws and vows, synergies, items and modifiers, growth and career rules, hall wings with their specialisations and capstones, town buildings and regional signature buildings, staff, the Academy, the Library, districts and streets, and a table of every limit.
+- **Windows** (trait picker, item editor and the rest) can be resized from any edge or corner and moved by the title bar; each keeps its size.
 - **Hover help** on almost every value, in **English and Polish** (switch at the top right).
 
 ![Trait picker](screenshots/3-trait-picker.jpg)

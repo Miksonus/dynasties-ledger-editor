@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tQDyoxx15GeTC5zSYHHosGTNZUd8zj/Wl6C9Pcx39PM='; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Unofficial offline save editor and compendium for Dungeons & Dynasties.">
 <!--
@@ -562,7 +563,8 @@ ol.steps li { margin: 6px 0; }
 <div class="drop-veil" id="dropVeil" hidden></div>
 <div id="modalRoot"></div>
 <script>
-/* Game data (Dungeons & Dynasties, build 26446269, save version 26). English texts are the game's own. */
+'use strict';
+/* Game data (Dungeons & Dynasties, patch 0.307, build 26984728, save versions 26-27). English texts are the game's own. */
 const GAME = {"attrs":[["weaponSkill","Weapon Skill","Wea","combat","Melee accuracy, rolled against the target's Evasion."],["marksmanship","Marksmanship","Mar","combat","The main source of a ranged fighter's damage, with Agility adding to it. Their aim comes from Reflexes. No use to melee fighters or casters."],["power","Might","Mgt","combat","The main source of a melee fighter's damage, with Strength adding to it. Archers draw theirs from Marksmanship and casters from Spellcraft."],["spellcraft","Spellcraft","Spl","combat","The main source of a caster's damage, with Anticipation adding to it, and it deepens their mana. It adds a little to anyone's healing."],["armorUse","Armour Use","Arm","combat","The largest part of Mitigation, the share of every blow that glances off: 2% a point. A Warden draws that share from the Mitigation attribute, Vitality and Resolve instead."],["parry","Parry & Block","Par","combat","Each point adds 2.5% to the chance to block a melee hit, up to 50%. A blocked hit lands at 30% of its force, and they strike back for half their own damage. No use against arrows or spells."],["evasion","Evasion","Eva","combat","Every attacker's accuracy is rolled against it, so it guards against blades, arrows and spells alike."],["criticalStrike","Critical Strike","Cri","combat","Each point adds 1.2% to the chance a hit lands as a critical, 26% at 20. Crits also land harder: 1.5 times normal damage at 1, twice at 20."],["composure","Composure","Cmp","mental","A caster's accuracy, rolled against the target's Evasion. While below half their own health they hit 4% harder a point above average, and softer below it, and their nerve and judgement hold longer as a fight wears on."],["bravery","Bravery","Brv","mental","Feeds courage, so they hold rather than break. In the front line they take 2.5% less damage a point above average, and more below it."],["decisions","Decisions","Dec","mental","Each point above average makes their attacks 2% quicker and brings their signature move round 1.5% sooner, up to 15%; below average, both slow. Under 16 they sometimes misjudge what to do, more often the lower it is. What a puzzle room tests by default."],["anticipation","Anticipation","Ant","mental","Adds to a caster's damage. Each point above average takes 3% off a creature's area blast and makes a critical against them 1% less likely, up to 12%; below average, both get worse. In a Bard, it adds to the song's protection."],["teamwork","Teamwork","Tea","mental","The party's average Teamwork raises or lowers the party's damage by 1% a point either side of 10, up to 15%. The opening they leave in a foe is wider, and stays open 5% longer a point above average, for the next ally to strike."],["leadership","Leadership","Ldr","mental","As party leader, each point above average gives the party 1% more damage, 0.5% less damage taken and a 3% stronger battle plan. On top, a tank leader cuts damage taken by up to 4%, a healer leader lifts healing by up to 10%, and any other leader lifts damage by up to 6%. Allies near them hold their nerve longer. It also makes a better mentor, Envoy or Master-at-Arms."],["concentration","Concentration","Cnc","mental","Deepens the mana and focus pools and how fast they refill. Part of a healer's rating."],["aggression","Aggression","Agg","mental","Each point above average gives 3% more damage and 1.5% more threat drawn, and 0.5% more damage taken. Below average, the reverse."],["discipline","Discipline","Dis","mental","Each point above average makes a stance's benefit 5% stronger, and weaker below it. The disciplined keep to their orders and their place; the undisciplined charge off and improvise. In melee it helps them shed close blows. Against another guild, an enemy tank's challenge holds them for 3 seconds at the lowest Discipline, down to 1 at the highest."],["resolve","Resolve","Rsv","mental","Feeds courage. Once a fight, a blow that would put them down may leave them on 20% of their health instead: a 1.5% chance a point, 30% at 20. In melee it helps them shed close blows."],["strength","Strength","Str","physical","Adds to a melee fighter's damage, and to maximum health at 1.5 a point (Vitality gives 6). Some hazard rooms test it."],["agility","Agility","Agi","physical","Adds to a ranged fighter's damage, and makes anyone a little harder to hit. What a hazard room tests by default, and part of their Mobility rating."],["stamina","Stamina","Sta","physical","How long they fight and mend at full strength before they tire, and the stamina pool for classes that fight on it. Above average they recover 2.5% of their health between rooms for each point, and each point either side of average moves the fatigue a delve leaves by 2.5%."],["vitality","Vitality","Vit","physical","By far the largest part of maximum health, 6 a point. A Warden draws on it for Mitigation too."],["speed","Speed","Spd","physical","Each point shortens the time between attacks and quickens their movement across the room, so it is offence and survival both."],["reflexes","Reflexes","Rfx","physical","A ranged fighter's accuracy, rolled against the target's Evasion. An archer or caster who has just moved steadies their aim sooner, and a botched hazard hurts 3% less a point above average. Part of their Mobility rating, and some hazard rooms test it."],["threat","Threat","Thr","role","Multiplies the threat every blow builds against monsters, 6% a point, and a tank's spills onto the pack around them. Against another guild's delvers it lengthens a tank's challenge, up to 40% at 20. The tank's defining attribute, and a liability on anyone else."],["mitigation","Mitigation","Mit","role","Adds to the share of every blow they shrug off, 1.5% a point, alongside Armour Use. A Warden leans on it most, 2.2% a point."],["healing","Healing","Heal","role","The largest part of how much a heal restores, with Spellcraft adding a little. A Bard's healing comes mostly from Support."],["support","Support","Sup","role","A Bard heals mostly from it, and it lifts their song's healing by up to 15%. It weighs heavily in a Bard's rating. Any delver with it strikes harder into an opening an ally has left."],["crowdControl","Crowd Control","CC","role","How many foes one blow can catch, with Positioning. The Whirling Cleave a Warden can take at Grizzled holds what it hits harder and longer, and anyone in reach has a 2.5% chance a point to stagger a creature before its signature blow lands. Against three or more foes a skilled party keeps them tangled; a poor one is swarmed. In a duel there is no crowd to control."],["positioning","Positioning","Pos","role","Area blasts and cleaves hurt them 1.2% less a point above average, up to 15%, and more below it. A foe diving for the back line deals them 3% less a point; against another guild that is every archer and caster they field. It also helps a blow catch more foes, and a melee fighter shed close blows."]],"hidden":[["consistency","Consistency","How reliably they perform to their ability, run to run."],["bigGame","Mettle","How much they rise or shrink in cups, wars and the hardest encounters: their true mettle when it matters."],["pressure","Pressure","How well they hold up when low on health or under heavy stress."],["deathProneness","Death-Proneness","The chance that going down from a wound turns fatal. Lower is safer."],["loyalty","Loyalty","Resistance to poaching and harsh contract demands."],["adaptability","Adaptability","How quickly they learn new tactics and formations."],["dirtiness","Dirtiness","Willingness to use underhanded tactics. Affects reputation and ideals."]],"classes":[{"id":"guardian","name":"Guardian","role":"tank","res":"stamina","atk":"melee","hp":1.7,"dmg":0.7,"blurb":"Sword & board bulwark. Holds single-target threat and shields allies.","w":{"armorUse":1.7,"parry":1.7,"threat":1.8,"mitigation":1.7,"vitality":1.5,"discipline":1.3,"strength":1.2,"leadership":1.1,"positioning":1.2,"bravery":1.3,"spellcraft":0.3,"marksmanship":0.4,"healing":0.3,"speed":0.7}},{"id":"warden","name":"Warden","role":"tank","res":"rage","atk":"melee","hp":1.7,"dmg":0.85,"blurb":"Defensive bruiser. Soaks groups with self-sustain and area threat.","w":{"vitality":1.7,"threat":1.6,"mitigation":1.7,"aggression":1,"strength":1.4,"armorUse":1.7,"bravery":1.3,"parry":1.3,"crowdControl":1.3,"resolve":1.3,"power":1.2,"spellcraft":0.3,"marksmanship":0.3,"healing":0.3}},{"id":"paladin","name":"Paladin","role":"tank","res":"mana","atk":"melee","hp":1.65,"dmg":0.8,"blurb":"Holy bulwark. Anchors the line with sacred resolve and shields the faithful.","w":{"armorUse":1.7,"parry":1.7,"mitigation":1.7,"threat":1.8,"vitality":1.5,"resolve":1.5,"bravery":1.4,"leadership":1.4,"discipline":1.3,"healing":1,"strength":1.2,"marksmanship":0.4,"spellcraft":0.6}},{"id":"blademaster","name":"Blademaster","role":"dps","res":"stamina","atk":"melee","hp":1.3,"dmg":1.5,"blurb":"Melee striker. Devastating single-target damage; lives and dies by positioning.","w":{"weaponSkill":1.8,"power":1.7,"criticalStrike":1.5,"agility":1.4,"speed":1.4,"positioning":1.4,"strength":1.3,"reflexes":1.2,"aggression":1.2,"threat":0.6,"healing":0.3,"spellcraft":0.3,"armorUse":0.7}},{"id":"arcanist","name":"Arcanist","role":"dps","res":"mana","atk":"spell","hp":0.8,"dmg":1.6,"blurb":"Ranged spellcaster. Burst and area magic from the back line; fragile.","w":{"spellcraft":1.9,"criticalStrike":1.5,"concentration":1.6,"crowdControl":1.4,"anticipation":1.3,"positioning":1.3,"composure":1.2,"weaponSkill":0.4,"armorUse":0.4,"parry":0.4,"strength":0.5,"vitality":0.7,"threat":0.6}},{"id":"ranger","name":"Ranger","role":"dps","res":"focus","atk":"ranged","hp":0.95,"dmg":1.4,"blurb":"Ranged hunter. Steady single-target fire from distance; kites the dangerous.","w":{"marksmanship":1.9,"anticipation":1.5,"criticalStrike":1.4,"agility":1.4,"positioning":1.4,"reflexes":1.3,"speed":1.3,"composure":1.2,"spellcraft":0.4,"armorUse":0.6,"healing":0.3,"threat":0.6}},{"id":"cleric","name":"Cleric","role":"healer","res":"mana","atk":"spell","hp":0.95,"dmg":0.6,"blurb":"Reactive healer. Powerful single-target and emergency heals under pressure.","w":{"healing":1.9,"composure":1.6,"decisions":1.6,"concentration":1.5,"anticipation":1.4,"spellcraft":1.3,"resolve":1.3,"support":1.2,"weaponSkill":0.5,"power":0.5,"criticalStrike":0.5,"threat":0.5}},{"id":"druid","name":"Druid","role":"healer","res":"focus","atk":"spell","hp":1,"dmg":0.6,"blurb":"Proactive support. Heal-over-time, buffs, and sustained throughput.","w":{"healing":1.7,"support":1.7,"concentration":1.5,"anticipation":1.4,"teamwork":1.4,"crowdControl":1.3,"spellcraft":1.3,"composure":1.2,"weaponSkill":0.5,"power":0.5,"armorUse":0.6,"threat":0.5}},{"id":"bard","name":"Bard","role":"healer","res":"focus","atk":"ranged","hp":1,"dmg":0.7,"blurb":"Inspiring support. Mends and emboldens with song; thrives on a deep, bonded roster.","w":{"support":1.8,"healing":1.5,"teamwork":1.6,"leadership":1.4,"anticipation":1.4,"decisions":1.3,"crowdControl":1.3,"composure":1.3,"spellcraft":1.1,"weaponSkill":0.5,"power":0.5,"threat":0.5}}],"races":[{"id":"human","name":"Human","blurb":"Versatile and ambitious. No great weakness, and more in them than most.","lean":{"leadership":1,"decisions":1,"teamwork":1},"growth":1.08,"career":[16,40],"teach":1},{"id":"elf","name":"Elf","blurb":"Graceful and arcane. Deadly with finesse and magic, but physically frail.","lean":{"agility":2,"spellcraft":2,"reflexes":2,"marksmanship":2,"strength":-2,"vitality":-1},"growth":0.95,"career":[30,80],"teach":1.15},{"id":"dwarf","name":"Dwarf","blurb":"Stout and unyielding. Tremendous resilience and armour, but slow afoot.","lean":{"vitality":3,"armorUse":2,"resolve":2,"parry":1,"speed":-2,"agility":-1},"growth":0.95,"career":[25,63],"teach":1.45},{"id":"halfling","name":"Halfling","blurb":"Nimble and improbably lucky. Hard to hit and quick to react, but lacks raw power.","lean":{"evasion":3,"agility":2,"reflexes":2,"composure":1,"power":-2,"strength":-2},"growth":1,"career":[20,56],"teach":1.2},{"id":"half-orc","name":"Half-Orc","blurb":"Powerful and ferocious. Overwhelming strength and aggression, with little finesse.","lean":{"strength":3,"power":2,"aggression":2,"vitality":1,"discipline":-2,"spellcraft":-2},"growth":1,"career":[14,36],"teach":0.9},{"id":"tiefling","name":"Tiefling","blurb":"Infernal-blooded and charismatic. Gifted spellcasters with a wilful streak.","lean":{"spellcraft":3,"criticalStrike":1,"leadership":1,"resolve":1,"teamwork":-1,"armorUse":-1},"growth":1,"career":[18,42],"teach":1},{"id":"dragonborn","name":"Dragonborn","blurb":"Proud and draconic. Commanding presence and raw might, but ponderous and earthbound.","lean":{"strength":2,"leadership":2,"resolve":2,"power":1,"agility":-2,"evasion":-1},"growth":1,"career":[16,46],"teach":1.3},{"id":"gnome","name":"Gnome","blurb":"Tiny, brilliant tinkerers. Razor-sharp minds and quick reactions, but physically slight.","lean":{"spellcraft":3,"decisions":3,"reflexes":2,"evasion":1,"strength":-3,"power":-1},"growth":0.95,"career":[22,64],"teach":1.4},{"id":"goliath","name":"Goliath","blurb":"Mountain-born giants. Colossal strength and resilience, but no head for the arcane.","lean":{"strength":3,"vitality":2,"armorUse":2,"power":1,"agility":-2,"spellcraft":-2},"growth":1,"career":[16,36],"teach":0.95},{"id":"aasimar","name":"Aasimar","blurb":"Celestial-touched and serene. Steadfast resolve and a gift for mending, slow to anger.","lean":{"resolve":2,"composure":2,"spellcraft":2,"leadership":1,"discipline":1,"aggression":-2,"criticalStrike":-1},"growth":1,"career":[20,58],"teach":1.5}],"traits":[["professional","Professional","p","p","u","They gain 10% more from Train and Mentor; in a fight they keep to the plan and chase fewer kills; +1 on puzzle rolls; on a delve, found gear always goes home in the pack."],["ambitious","Ambitious","n","p","c","They draw 15% higher wages; in a fight they chase kills; on a delve they may grab skill checks, wear found gear at once, and as leader skip 75% of rest rooms."],["loyal","Loyal","p","s","u","They draw 12% lower wages, ask a further 12% less to renew, accept a haggle 15 points likelier and resist poaching; in a fight they shield wounded allies, and they never leave a fallen delver behind."],["oathbound","Oathbound","p","s","r","They ask 38% less to renew their oath, but never less than half the usual ask. They are 35 percentage points likelier to accept a haggle, or to stay when another guild bids more. They resist poaching and never leave a fallen delver behind."],["greedy","Greedy","n","p","c","They draw 25% higher wages and ask 10% more to renew; in a fight they chase kills; on a delve they wear found gear at once; if they die, their kit is never recovered. As leader they skip 75% of rest rooms."],["humble","Humble","p","p","c","They draw 10% lower wages and lose less morale on delves beneath them; in a fight their nerve holds a little better; on a delve, found gear always goes home in the pack."],["arrogant","Arrogant","n","s","c","They draw 12% higher wages. In a fight their nerve holds far better, but they overreach and rarely shield allies. The morale they gain or lose from how a delve went (its verdict) is 50% larger, and shabby kit lowers it. On a delve they may grab skill checks, wear found gear at once, and as leader skip 75% of rest rooms."],["brave","Brave","p","c","c","In a fight their nerve holds better and they draw 8% more threat; +1 on trap rolls; as leader, they turn back one step later than ordered; +4 in a Gathering's valour contest."],["cowardly","Cowardly","n","c","c","In a fight they lose nerve far sooner and draw 22% less threat; as leader, they turn back one step earlier than ordered; they make a fallen delver 8 points likelier to be left behind."],["iron-willed","Iron-Willed","p","c","r","In a fight their nerve holds better and they draw 6% more threat; each delve's verdict moves their morale half as much; as leader, they follow a turn-back order exactly as set."],["unbreakable","Unbreakable Will","p","c","l","In a fight their nerve holds far better and they draw 10% more threat; as leader, they follow a turn-back order exactly as set, and beating a fork's named foe eases party stress by 5."],["superstitious","Superstitious","n","c","c","In a fight they lose nerve sooner; cursed kit costs 2 morale a delve, a blessed piece or beast trophy gives 1; as leader, they turn back earlier than ordered and shun sealed doors."],["shaken","Shaken","n","c","c","In a fight they lose nerve sooner and faster; as leader, they turn back one step earlier than ordered. If earned on a delve, it can fade with rest: 9% a day at condition 70+."],["team-player","Team Player","p","s","u","They draw 8% lower wages; in a fight they rush to shield badly wounded allies; a party leader steadies them 25% more; on a delve, found gear always goes home in the pack."],["lone-wolf","Lone Wolf","n","s","c","In a fight they lend no leadership, take none from a party leader, and never rush to shield a falling ally; as a tank they cover 25% less of each blow; their bonds with others drift lower; they make a fallen delver 8 points likelier to be left behind."],["exacting","Exacting","n","s","u","As a tutor in the yard, their pupils improve 18% faster but gain 4 stress for every six days taught; as party leader, they steady the party as if they had 1 more Leadership."],["broad-hand","A Broad Hand","p","s","u","As a tutor, they teach a delver of another role at the full pace, where others teach at 55%; the party accepts them more readily as leader."],["quiet-example","A Quiet Example","p","s","u","While they are Seasoned or older and at home, they count as two tutors when the yard works out how many young delvers on Train get one. The party accepts them more readily as leader."],["old-school","Of the Old School","n","s","r","As a tutor, they teach delvers of their own calling at 155% of the usual pace (other tutors manage 130%), and delvers of other callings at 70%. As party leader, their steadying works 25% better on delvers of their own calling."],["mentor","Born Mentor","p","s","r","They teach 20% faster in the yard and can mentor any rising, lower-level delver; in a fight they steady nearby allies and guard the wounded; leading at a fork, the youngest gains 2 XP."],["hot-headed","Hot-Headed","n","c","c","In a fight they draw 14% more threat, overreach more, follow orders less and break off to finish weak foes; they take -2 on puzzle and trap rolls and may grab those rolls. As leader they skip 75% of rest rooms."],["lucky","Lucky","p","c","u","On a delve they add 2 to every trap and puzzle roll they make and throw a natural 1 again once a delve; in a fight, 2.7% of hits that land on them do nothing."],["reckless","Reckless","n","c","c","In a fight they draw 16% more threat, overreach and break orders more often; they take -2 on puzzle and trap rolls, may grab those rolls, and put on found gear against orders. As leader they skip 75% of rest rooms."],["methodical","Methodical","p","c","u","In a fight they keep to orders better and overreach less; they add 2 to puzzle rolls; as party leader they turn back exactly as ordered and look before taking a fork."],["glory-hunter","Glory Hunter","n","c","c","In a fight they leave their role to finish any foe under 22% health; they ask 10% more wage, feel each delve's verdict 1.5 times as much in morale, and sulk sooner on easy delves. On a delve they may grab skill checks, wear found gear at once, and as leader skip 75% of rest rooms."],["clumsy","Clumsy","n","c","c","When they fail a trap roll, half the time they get through anyway but drop their cheapest non-legendary piece of gear. When they lead at a fork, a sealed door taken without looking first is 3 harder to pass (DC +3), and a purse taken without looking is 25% smaller."],["stalwart","Stalwart","p","c","c","In a fight their nerve holds a little better; they feel each delve's verdict half as much in morale; if they survive a delve, no fallen guildmate is left behind."],["diligent","Diligent","p","p","c","They gain 10% more from Train in the yard; on a delve they carry found gear home whatever the order; as party leader they look before taking a fork; they mind easy delves less."],["hopeful","Hopeful","p","p","c","On a delve, while they stand, the party gains 10% less stress after each fight; as party leader they turn back one step later than ordered, and lean to the sealed door at a fork."],["quick-witted","Quick-Witted","p","p","c","On a delve they add 1 to every trap and puzzle roll they make; as party leader they look before taking a fork; at a Gathering they add 4 in the test of wits."],["charismatic","Charismatic","p","s","u","Bonds with them grow faster; as party leader they are accepted more readily and steady the party more; a risky fork they take costs no morale; +5 playing to a Gathering's crowd."],["stoic","Stoic","p","c","u","In a fight their nerve holds better and wears less when hurt; as party leader they turn back exactly as ordered, and a risky fork they take costs no morale."],["vigilant","Vigilant","p","c","u","In a fight they keep formation better and overreach less; on a delve they halve the chance of trouble at camp in the night; as party leader they look before taking a fork."],["tireless","Tireless","p","c","u","In a fight they draw 4% more threat and keep orders better; leading at a rest room, they skip the rest for coin 75% of the time; when they lead the party down a fork's richer path, the extra fight eases everyone's stress by 4."],["cool-headed","Cool-Headed","p","p","u","In a fight their nerve holds better and frays less when hurt; they feel each delve's verdict half as much in morale; as party leader they turn back exactly as ordered."],["sure-footed","Sure-Footed","p","c","u","In a fight, 0.7% of hits that land on them do nothing, and they overreach less; as fork leader, a failed trap behind a sealed door hurts the party half as much."],["field-medic","Field Medic","p","c","r","In a fight, if their class cannot heal, they gain Field Dressing (a heal every 12 seconds) and often rush to shield allies below 35% health; leading at a fork, they heal the party 8%."],["inspiring","Inspiring","p","s","r","In a fight they steady nearby allies' nerve and judgement and guard the wounded; as party leader they are accepted more readily and a risky fork costs no morale."],["child-of-the-halls","Child of the Halls","p","s","r","The party accepts them readily as leader; they resist a rival guild's approach with 3 more loyalty; leading at a fork, they look down both ways first."],["dauntless","Dauntless","p","c","r","In a fight their nerve holds better and their damage draws 9% more threat; as leader they turn back one step later than ordered and favour a fork's sealed door or named foe."],["brittle","Brittle","n","c","c","In a fight their nerve falls sooner and faster and they misjudge more when hurt; as leader they turn back one step earlier than ordered and keep to a fork's known way."],["insubordinate","Insubordinate","n","p","c","In a fight they keep to orders less and a party leader's voice raises their misjudge chance; they bond worse with others; leading at a fork, they take the opposite way to the one the party's state suggests."],["vain","Vain","n","s","c","In a fight they chase finishing blows and shield allies less; a delve's verdict moves their morale 1.5 times as much; they sulk sooner at easy delves, and shabby kit costs them morale."],["haunted","Haunted","n","c","c","In a fight their nerve falls sooner and they overreach less; as leader they turn back one step earlier than ordered and avoid a fork's sealed door."],["steady","Steady","p","p","c","In a fight they keep to orders more; a delve's verdict moves their morale half as much; as leader they steady the party slightly more and turn back exactly as ordered."],["watchful","Watchful","p","c","c","In a fight they overreach less; on a delve, a night attack at camp is half as likely with them in the party; on a quest, a stray find is 50% likelier."],["generous","Generous","p","s","c","In a fight they shield a badly hurt ally more often; they bond more easily and are more readily accepted as party leader; leading at a fork, a won purse gives each other delver 3 morale."],["curious","Curious","n","p","c","On a delve they may grab a skill check from the best-suited delver, and leading they favour a fork's sealed door; quest finds are 2.1 times likelier; they overreach slightly more in a fight."],["traditional","Traditional","n","p","c","In a fight they keep to orders a little more; they object to a named leader with fewer years served; leading, they lean to a fork's known way."],["restless","Restless","n","p","c","At a rest room, as the party's top Leadership, they skip camp 75% of the time for extra gold and +5 stress; as leader they turn back one step later than ordered and favour a fork's unexpected way."],["quick-to-mend","Quick to Mend","p","c","u","Their injuries mend 1.5 times as fast. Healing is still capped at 2.5 days of recovery a day (2 for a grave wound). On a Sellsword quest, +5% readiness, shared across the party."],["slow-to-mend","Slow to Mend","n","c","c","Their injuries mend at two thirds of the usual daily pace; leading, they lean to a fork's known way; on a Sellsword quest, -6% readiness, shared across the party."],["frail","Frail","n","c","c","Downed on a delve, they are injured 40% of the time (usually 25%); delving while injured, it worsens 35% of the time (usually 22%); leading, they keep to a fork's known way."],["weathered","Weathered","p","c","u","On a delve, a dungeon condition's hit to their fighting stats, scorched ground's burn and the cold's stress per room are all halved; on an Expedition, +5% readiness, shared across the party."],["fair-weather","Fair-Weather","n","c","c","On a delve, a dungeon condition's hit to their fighting stats, scorched ground's burn and the cold's stress per room are 50% worse; with them among survivors, a fallen delver is 8% likelier left behind."],["dutiful","Dutiful","p","p","c","They never refuse a delve or quest however low their morale; with them among the survivors, no fallen delver is left behind; leading at a fork, they take what the hall needs; on a Sellsword quest, +5% readiness, shared across the party."],["thrifty","Thrifty","p","p","c","They ask 10% less to renew their oath; after a delve, plain or worn kit lifts their morale by 1 (never above 80); on an Expedition, +5% readiness, shared across the party."],["sore-loser","Sore Loser","n","p","c","A lost Trial costs them 6 morale instead of 3, and a quest road that went badly costs them 16 morale instead of 8; on a Sellsword quest, -6% readiness, shared across the party."],["light-fingered","Light-Fingered","n","p","c","From each delve or Trial purse they come home from, they keep 5% (at least 1 gold) and the Day Book records it; on a Gear Hunt, -6% readiness, shared across the party."],["unforgiving","Unforgiving","n","s","c","Any quarrel with them fades half as fast. A grudge they hold never softens, not even after a shared delve or a talk with the guildmaster. On an Expedition, -6% readiness, shared across the party."],["easygoing","Easygoing","p","s","c","Any quarrel with them fades twice as fast; on an Expedition, +5% readiness, shared across the party; as party leader, a delver's request at a fork moves them more."],["giant-killer","Giant-Killer","p","c","r","In a fight, they deal 25% more damage to a named foe, meaning a boss or anything the bestiary names; on a Bounty, +5% readiness, shared across the party."],["old-soldier","Old Soldier","p","c","u","Sent to a war, they add 5 to the contingent's power, about 6 points on the chance of victory; on a Sellsword quest, +5% readiness, shared across the party."],["pathfinder","Pathfinder","p","p","u","With them in the party, the chance of a rare find on a cleared delve doubles to 25% (needs a Stillroom), and the chance on a quest road rises too. Each common piece of war salvage has a 25% chance to turn rare."],["claustrophobic","Claustrophobic","n","c","c","On a delve, from the sixth room on, they gain 3 stress each time the party moves on to the next room; on a Gear Hunt, -6% readiness, shared across the party."],["gambler","Gambler","n","p","c","On a trap or puzzle check, they throw the d20 twice and keep the one further from the middle: the same average, more natural 20s and 1s; on a Gear Hunt, -6% readiness, shared across the party."],["blood-drunk","Blood-Drunk","n","c","c","In a fight, their blows grow stronger as their health falls, up to 50% harder near 0 health; they also hold their nerve better when badly hurt; on a Bounty, +5% readiness, shared across the party."],["early-riser","Early Riser","p","p","c","At rest, they shed fatigue 25% faster than others; on an Expedition, +5% readiness, shared across the party."],["light-sleeper","Light Sleeper","n","p","c","At rest, they shed fatigue 25% slower than others; with them in a delve's camp, the chance of something coming in the night falls by 30%; on an Expedition, -6% readiness, shared across the party."],["hardy","Hardy","p","c","c","The fatigue they gain from a delve or Trial, a quest road's fatigue and condition loss, and the wear of a cup match or Gathering are all 25% lower; on an Expedition, +5% readiness, shared across the party."],["thick-skinned","Thick-Skinned","p","p","c","A lost Trial costs them no morale (others lose 3), and a quest road that went badly costs them 4 morale instead of 8; on a Sellsword quest, +5% readiness, shared across the party."],["companionable","Companionable","p","s","c","On a shared delve, any friendship gain between them and a party-mate is 50% larger; on a Sellsword quest, +5% readiness, shared across the party; as party leader, a delver's request at a fork moves them more."],["crowd-pleaser","Crowd Pleaser","p","s","c","At the Bards' Gathering, and in any festival showing played to the crowd, they add 5 to their score; on a Bounty, +5% readiness, shared across the party."],["kin-proud","Kin-Proud","p","s","c","After a delve where family came home beside them (the same family name or a blood tie), they gain 3 morale; on a quest in their home region or their people's homeland, the kin bonus to readiness doubles, from 6% to 12%."],["peacemaker","Peacemaker","p","s","r","While they are in the hall and not away, every quarrel in it fades 50% faster; as party leader, a delver's request at a fork moves them more."],["big-game-player","Big-Game Player","p","c","u","Their big-game mettle is 6 higher, which lifts their party's damage in a boss room (about 7% split across the party), their side's strength in a cup match, and a war's chance of victory."],["well-preserved","Well-Preserved","p","p","u","Their Fade, the slide in ability that comes with age, starts later: 6% of their kindred's career window later than it otherwise would."],["trap-wise","Trap-Wise","p","c","u","On a delve, they add 2 to their throw on a trap or hazard check; on a Gear Hunt, +5% readiness, shared across the party; leading at a fork, they lean toward the sealed way."],["hard-bargainer","Hard Bargainer","p","s","u","With them sent, a quest pays 10% more on every outcome, once per party; when A Glut at Market comes, they can be sent to haggle, which gets what Buy deep gets for 90g instead of 300g."],["road-hardened","Road-Hardened","p","p","u","A quest adds half the usual fatigue to them; on an Expedition, +5% readiness, shared across the party; when Thin Broth or A Bitter Stretch comes, they unlock an answer that costs no gold."],["consistent","Consistent","p","p","u","After a delve rated Shaken or Unstable, half the time it goes on their form as Steady instead. They still lose the morale from the bad delve."],["deep-seasoned","Deep-Seasoned","p","c","r","On the Deep, the stress they carry out of each fight is halved; as party leader at a fork, they lean toward the sealed way."],["death-defying","Death-Defying","p","c","r","Once a delve, a blow in a fight that would drop them leaves them on 15% health instead; at war, a killing blow becomes a grave wound half the time; on a Bounty, +5% readiness, shared across the party."],["indomitable","Indomitable","p","c","r","A wound from a delve or a war never turns grave on them: a new injury is always a lesser one. If they delve while injured and it worsens, it stays a lesser injury, and its time to mend is capped at 1.5 times that injury's longest."],["glass-jawed","Glass-Jawed","n","c","c","In a fight, every blow that lands on them does 15% more damage; on a Bounty, -6% readiness, shared across the party."],["jinxed","Jinxed","n","c","c","Once a delve, a natural 20 they throw on a trap or puzzle check is thrown again; on a Gear Hunt, -6% readiness, shared across the party."],["late-bloomer","Late Bloomer","n","p","c","In the yard, Train gains them 20% less for the first 35% of their kindred's career window, then 25% more after."],["streaky","Streaky","n","p","c","After a delve, its result counts twice on their form, so they come into form and fall out of it twice as fast."],["homebody","Homebody","n","p","c","In the hall, their stress falls 25% faster each day; a quest of 14 days or more costs them 5 morale whatever happens; on an Expedition, -6% readiness, shared across the party."],["coin-minded","Coin-Minded","n","p","c","They ask 10% more to renew their oath; a quest triumph lifts their morale by 20, not 10; after a delve, shabby or battered kit costs them 1 morale."],["cold-tempered","Cold-Tempered","n","c","u","In Deep Cold, they take none of its 4 stress per room. Others who fall there are 50% likelier to die; they are not."],["ash-hardened","Ash-Hardened","n","c","u","On Infernal ground, they take half the burn in a fight and half the extra burn when a trap sets the ground off."],["keeper-of-the-scorch","Keeper of the Scorch","n","p","u","On the Cindermoor, Cursed Ground drains none of their mana or focus in a fight; while they are in the party, a treasure room there yields 50% less gold."],["long-rooted","Long-Rooted","n","s","u","A friendship with them never cools over time, and a quarrel with them fades at half the usual pace."],["market-day-friend","Market-Day Friend","n","s","u","A friendship between them and a delver of another kindred grows 50% faster; sharing a kindred gives no boost to how well they mesh with anyone."],["horn-called","Horn-Called","n","c","u","At a war they add 3 power (about 3.6% on the chance of triumph). If they are kept home from a war and the guild did not send a full muster, they lose 25 morale. Leading at a fork, they lean to the named foe."],["tally-keeper","Tally-Keeper","n","s","u","In the hall, missing delvers are 50% likelier each season to resurface; a companion lost on their quest costs them 10 morale; leading at a fork, they lean to the known way."],["bearer-of-the-fallen","Bearer of the Fallen","n","s","u","Their delve party never leaves its fallen behind, and grieves 25% less; a body left behind by another party costs them 10 morale; leading at a fork, they lean to the known way."],["deeps-taught","Deeps-Taught","n","c","u","They add 2 to their roll at every trap and puzzle on an Ironhold Deeps delve; a quest's road tires them 25% more; leading at a fork, they lean to the sealed door."],["crucible-raised","Crucible-Raised","n","p","u","They add 3 at every Gathering; their blows land 3.6% harder in a Crucible match; a lost Trial costs them 6 morale, not 3; leading at a fork, they lean to the named foe."],["hard-headed","Hard-Headed","n","c","u","Downed on a delve, they take a new injury half as often (12.5% base, not 25%); leading at a fork, they never look ahead first, and a delver's request sways them a quarter as much."],["bog-bred","Bog-Bred","n","c","u","In a fight on a Flooded delve, the water does not slow their melee (30% slower on an easy delve, more on a harder one); leading at a fork, they lean to the known way."],["gold-nosed","Gold-Nosed","n","p","u","With them in the delve party, a treasure room yields 25% more gold; leading at a fork, they lean to the richer way, and in another's party they may ask the leader for it."],["stone-still","Stone-Still","n","c","u","In a fight under Numbing Frost, their stamina or rage is not drained (65% off its pool and refill on an easy delve, more on a harder one); leading at a fork, they lean to the known way."],["night-eyed","Night-Eyed","n","c","u","In a fight in the Pitch Dark, their ranged and spell aim loses nothing (others lose 6 accuracy on an easy delve, more on a harder one); leading at a fork, they lean to the named foe."],["cave-grown","Cave-Grown","n","c","u","On a Deep Cold delve, they take none of the 4 stress each room deeper adds; leading at a fork, they lean to the sealed door."],["sun-warmed","Sun-Warmed","n","c","u","On an Infernal delve, burning ground and a trap's extra burn take half as much from them (0.2% of health a second, 6% a trap); leading at a fork, they lean to the known way."],["hollow-willed","Hollow-Willed","n","c","u","In a fight on Cursed Ground, their mana or focus is not drained (30% off its pool and refill on an easy delve, more on a harder one); leading at a fork, they lean to the named foe."],["old-voice","Old Voice","n","s","u","They add 3 to their score at the Bards' Gathering; leading at a fork, they lean to the richer way."],["death-seeker","Death-Seeker","n","c","r","In delve fights they hit 4% harder for each danger level above 4 (20% at danger 9) and more recklessly; leading at a fork, they lean hard to the named foe; Bounty quests suit them less."],["vengeful","Vengeful","p","c","u","In a fight, each time an ally falls they hit 8% harder for the rest of it."],["crypt-born","Crypt-Born","p","p","u","They set out on a delve into a crypt with 8 less stress."],["cave-born","Cave-Born","p","p","u","They set out on a delve into a cavern with 8 less stress."],["forge-born","Forge-Born","p","p","u","They set out on a delve into a place of fire with 8 less stress."],["frost-born","Frost-Born","p","p","u","They set out on a delve into a frozen place with 8 less stress."],["old-wound","Old Wound","n","c","u","Earned from a grave wound. In a fight they have 5% less defence, but they set out on every delve with 5 less stress."],["trap-jawed","Trap-Jawed","n","c","u","In delve fights, they have +6 evasion for the first 5 seconds, and the first blow they land hits twice as hard. Leading at a fork, they lean to the richer way."]],"conv":[["the-shield","The Shield","h"],["no-one-left","No One Left","h"],["mercy-first","Mercy First","h"],["old-ways","The Old Ways","h"],["quiet-hand","The Quiet Hand","h"],["answer-for-own","Answer for Your Own","h"],["last-to-fall","The Last to Fall","h"],["first-through-door","The First Through the Door","h"],["glory-outlasts","Glory Outlasts","r"],["ends-over-means","Ends Over Means","r"],["the-reckoning","The Reckoning","r"],["burn-it-clean","Burn It Clean","r"],["high-ground","Take the High Ground","r"],["live-loud","Live Loud","r"],["ledger-balances","The Ledger Balances","r"],["long-climb","The Long Climb","n"],["coin-is-honest","Coin Is Honest","r"],["knowledge-owed","Knowledge Is Owed","r"],["chart-the-way","Chart the Way","n"],["free-blades","Free Blades","r"],["kin-above-crown","Kin Above Crown","h"],["prove-doubters","Prove the Doubters","r"],["waste-nothing","Waste Nothing","h"],["earn-the-bread","Earn the Bread","n"],["blade-not-banner","Trust the Blade, Not the Banner","h"],["old-debts-first","Old Debts First","h"],["steel-sharpens","Steel Sharpens Steel","n"],["faith-holds","Faith Holds","h"],["never-yield","Never Yield","n"],["word-given","The Word Given","h"],["question-everything","Question Everything","n"],["sharp-tongue","The Sharp Tongue","r"],["hold-the-line","Hold the Line","h"],["debt-of-saved","The Debt of the Saved","h"],["no-cowards-death","No Coward's Death","h"],["shield-the-green","Shield the Green","h"],["mend-not-end","Mend, Not End","h"],["carry-the-fire","Carry the Fire","h"],["winners-write-it","Winners Write It","r"],["mercy-luxury","Mercy Is a Luxury","r"],["strike-first","Strike First","r"],["useful-over-good","Useful Over Good","r"],["no-second-place","No Second Place","r"],["keep-the-pace","Keep the Pace","r"],["work-is-meaning","The Work Is the Meaning","n"],["no-gods-no-patrons","No Gods, No Patrons","n"],["read-the-room","Read the Room","r"],["quiet-life-one-day","The Quiet Life, One Day","n"],["name-over-coin","A Name Over Coin","n"],["trust-earned-once","Trust, Earned Once","n"],["the-craft","The Craft Above All","n"],["for-the-underdog","For the Underdog","h"],["change-or-die","Change or Die","n"],["someone-always-pays","Someone Always Pays","h"],["luck-is-real","Luck Is Real","n"]],"flaws":[["pride","Pride"],["greed","Greed"],["unlocked-door","The Unlocked Door"],["old-guilt","Old Guilt"],["the-bottle","The Bottle"],["softhearted","Softhearted"],["the-grudge","The Grudge"],["proud-of-wound","Proud of the Wound"],["trusts-too-easy","Trusts Too Easy"],["cold-streak","The Cold Streak"],["never-asks","Never Asks"],["the-debt","The Debt"],["reads-omens","Reads the Omens"],["cant-let-lie","Can't Let It Lie"],["soft-spot","The Soft Spot"],["overreaches","Overreaches"],["slow-to-trust","Slow to Trust"],["heros-habit","The Hero's Habit"],["keeps-score","Keeps Score"],["too-honest","Too Honest"],["wanderers-itch","The Wanderer's Itch"],["gambles","Gambles"],["loyal-to-fault","Loyal to a Fault"],["short-fuse","The Short Fuse"],["never-satisfied","Never Satisfied"],["haunted","Haunted"],["the-martyr","The Martyr"],["cant-be-led","Can't Be Led"],["sentimental","Sentimental"],["golden-cage","The Golden Cage"],["bravado","Bravado"],["long-memory","The Long Memory"],["loose-tongue","A Loose Tongue"],["cant-take-yes","Can't Take Yes for an Answer"],["gives-too-much","Gives Too Much Away"],["always-right","Always Has to Be Right"],["spends-it-first","Spends It Before It's Earned"],["picks-old-wounds","Picks at Old Wounds"],["cant-sit-still","Can't Sit Still"],["flattered-easily","Flattered Easily"],["cant-say-no","Can't Say No"],["hoards-glory","Hoards the Glory"],["freezes-at-fork","Freezes at the Fork"],["spooks-easy","Spooks Easy"],["counts-coppers","Counts Every Copper"],["dwells","Dwells"],["contrary","Contrary"],["never-apologises","Never Apologises"],["waits-to-be-told","Waits to Be Told"],["quick-to-despair","Quick to Despair"],["vain","Vain"],["green-eye","The Green Eye"],["no-patience","No Patience"],["everyones-friend","Everyone's Friend"]]};
 
 /* Traits the compact list above marks "n" but the game files as neutral (not negative). */
@@ -1089,9 +1091,11 @@ const PL2 = {
   }
 };
 
-'use strict';
 /*CODEC-START*/
 const MARK = String.fromCharCode(1) + 'DDZ1:';
+/* Save versions this build was made for, and size limits that keep a broken or hostile file from freezing the tab. */
+const SAVE_VERSIONS = [26, 27];
+const MAX_FILE = 50 * 1024 * 1024, MAX_DATA = 200 * 1024 * 1024;
 const OFF = 32;
 function sign(str) {
   let a = 2166136261, b = 16777619;
@@ -1117,6 +1121,8 @@ function pack(bytes) {
 }
 function unpack(s) {
   const n = (s.charCodeAt(0) - OFF) | ((s.charCodeAt(1) - OFF) << 15);
+  if (!(n >= 0)) throw new Error('not-a-save');
+  if (n > MAX_DATA) throw new Error('too-big');
   const bytes = new Uint8Array(n);
   let acc = 0, bits = 0, k = 0;
   for (let i = 2; i < s.length && k < n; i++) {
@@ -1127,8 +1133,14 @@ function unpack(s) {
   return bytes;
 }
 async function inflateBytes(bytes) {
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return await new Response(stream).text();
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+  const parts = []; let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    total += value.length; if (total > MAX_DATA) { await reader.cancel(); throw new Error('too-big'); }
+    parts.push(value);
+  }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
 }
 async function deflateText(text) {
   const stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream('deflate'));
@@ -1183,13 +1195,11 @@ async function encodeSave(save, as) {
 const ATTR = Object.fromEntries(GAME.attrs.map(a => [a[0], { id: a[0], label: a[1], abbr: a[2], group: a[3], desc: a[4] }]));
 const ATTR_IDS = GAME.attrs.map(a => a[0]);
 const GROUPS = ['combat', 'mental', 'physical', 'role'];
-const HID = Object.fromEntries(GAME.hidden.map(a => [a[0], { id: a[0], label: a[1], desc: a[2] }]));
+const HIDDEN = Object.fromEntries(GAME.hidden.map(a => [a[0], { id: a[0], label: a[1], desc: a[2] }]));
 const CLASS = Object.fromEntries(GAME.classes.map(c => [c.id, c]));
 const RACE = Object.fromEntries(GAME.races.map(r => [r.id, r]));
 const TRAIT = Object.fromEntries(GAME.traits.map(t => [t[0], { id: t[0], label: t[1], tone: t[2], cat: t[3], rar: t[4], rules: t[5] }]));
 const TRAITS_SORTED = Object.values(TRAIT).sort((a, b) => a.label.localeCompare(b.label));
-const CONV = Object.fromEntries(GAME.conv.map(c => [c[0], { label: c[1], lean: c[2] }]));
-const FLAW = Object.fromEntries(GAME.flaws.map(f => [f[0], f[1]]));
 const MANIFEST = Object.fromEntries(MANIFESTS.map(m => [m[0], { id: m[0], upTo: m[1], label: m[2], mult: m[3] }]));
 
 /* ---------------- UI text ---------------- */
@@ -1231,7 +1241,13 @@ const T = {
     search: 'Szukaj...', all: 'wszystkie',
     saveTitle: 'Zapisz zmiany', saveLede: 'Edytor przelicza podpis zapisu, więc gra nie oznaczy go jako zmienionego poza grą.',
     dlBackup: 'Pobierz kopię do przywrócenia (.json)', dlSav: 'Pobierz plik .sav', saved: 'Zapisano plik', declined: 'Pobieranie anulowane', dlFail: 'Nie udało się zapisać pliku',
-    dlUnavailable: 'Pobieranie plików nie działa w tym widoku - otwórz edytor w zwykłej przeglądarce.', dlBusy: 'Okno pobierania jest już otwarte - spróbuj za chwilę.',
+    dlStarted: 'Pobieranie rozpoczęte', tooBig: 'Plik jest za duży jak na zapis Dungeons & Dynasties (limit 50 MB, po rozpakowaniu 200 MB).',
+    viewErr: 'Błąd edytora (zgłoś go z opisem, co kliknąłeś)',
+    verWarn: 'Ten zapis ma wersję {v}, a ta wersja edytora zna zapisy {ok}. Gra mogła się zmienić od czasu tej wersji edytora. Sprawdź najnowszą wersję, a jeśli mimo to coś zmienisz, najpierw zrób kopię zapisu:',
+    verConfirm: 'Nieznana wersja zapisu - kliknij jeszcze raz, żeby pobrać mimo to.', verDlAgain: 'Pobierz mimo to',
+    savSlot: 'Slot w grze dla pliku .sav', savSlotPick: 'Wybierz slot...', savSlotHint: 'Kopia .json nie mówi, z którego slotu pochodzi. Wybierz slot, który plik .sav ma zastąpić.',
+    savSlotNeed: 'Najpierw wybierz slot, który plik .sav ma zastąpić.', savSlotUnknown: 'slotN.sav (wybierz slot pod przyciskami)',
+    dlBusy: 'Okno pobierania jest już otwarte - spróbuj za chwilę.',
     changes: 'Zmiany względem wczytanego pliku', noChanges: 'Brak zmian.', heroesChanged: 'Zmienieni bohaterowie', goldDiff: 'Złoto', stashDiff: 'Przedmioty w schowku', warnings: 'Ostrzeżenia', noWarn: 'Brak ostrzeżeń.',
     howTo: 'Jak wczytać zmiany do gry', howBackup: 'Sposób 1 (polecany): kopia .json', howSav: 'Sposób 2: podmiana pliku .sav',
     demoNoSave: 'To przykładowa księga - otwórz swój zapis, zanim coś pobierzesz.'
@@ -1273,7 +1289,13 @@ const T = {
     search: 'Search...', all: 'all',
     saveTitle: 'Save changes', saveLede: 'The editor recomputes the save\'s signature, so the game will not flag it as changed outside the game.',
     dlBackup: 'Download backup for Restore (.json)', dlSav: 'Download .sav file', saved: 'File saved', declined: 'Download cancelled', dlFail: 'Could not save the file',
-    dlUnavailable: 'File downloads do not work in this view; open the editor in a regular browser.', dlBusy: 'A download prompt is already open; try again in a moment.',
+    dlStarted: 'Download started', tooBig: 'The file is too large for a Dungeons & Dynasties save (limit 50 MB, 200 MB unpacked).',
+    viewErr: 'Editor error (please report it with what you clicked)',
+    verWarn: 'This save is version {v}, and this build of the editor knows saves {ok}. The game may have changed since this build. Get the latest version, and if you edit anyway, back up the save first:',
+    verConfirm: 'Unknown save version - click again to download anyway.', verDlAgain: 'Download anyway',
+    savSlot: 'Game slot for the .sav', savSlotPick: 'Choose a slot...', savSlotHint: 'A .json backup does not say which slot it came from. Pick the slot the .sav will replace.',
+    savSlotNeed: 'Pick the slot the .sav will replace first.', savSlotUnknown: 'slotN.sav (pick the slot under the buttons)',
+    dlBusy: 'A download prompt is already open; try again in a moment.',
     changes: 'Changes since the file was loaded', noChanges: 'No changes.', heroesChanged: 'Heroes changed', goldDiff: 'Gold', stashDiff: 'Stash items', warnings: 'Warnings', noWarn: 'No warnings.',
     howTo: 'Getting the changes into the game', howBackup: 'Option 1 (recommended): .json backup', howSav: 'Option 2: replace the .sav file',
     demoNoSave: 'This is the example ledger. Open your save before downloading anything.'
@@ -1424,11 +1446,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const num = (v, d = 1) => { const s = (Math.round(v * 10 ** d) / 10 ** d).toString(); return S.lang === 'pl' ? s.replace('.', ',') : s; };
 const $ = (s, r = document) => r.querySelector(s);
 const g = () => S.save.guild;
-const inArtifact = false;
 
 /* ---------------- hero helpers ---------------- */
 const xpFor = L => { const a = clamp(L, 1, 20) - 1; return Math.ceil(0.9 * a * a + 6 * a); };
-const levelFor = xp => clamp(Math.floor((-6 + Math.sqrt(36 + 3.6 * Math.max(0, xp))) / 1.8) + 1, 1, 20);
 const bandOf = lv => lv >= 15 ? 'Unshaken' : lv >= 10 ? 'Grizzled' : lv >= 7 ? 'Roadwise' : lv >= 3 ? 'Blooded' : 'Untried';
 function phaseOf(h) {
   const r = RACE[h.raceId]; const [a, b] = h.career || (r ? r.career : [16, 40]);
@@ -1446,13 +1466,29 @@ const curHero = () => heroByKey(S.heroKey);
 const beastKind = h => h.monsterKind ? String(h.monsterKind).replace(/^[^A-Za-z]+/, '').trim() : '';
 function starsHtml(v) { const w = clamp(v / 5, 0, 1) * 100; return `<span class="stars" aria-label="${num(v)} / 5">★★★★★<i style="width:${w}%">★★★★★</i></span>`; }
 const descAttr = id => (S.lang === 'pl' ? PL.attrs[id] : null) || ATTR[id].desc;
-const descHid = id => (S.lang === 'pl' ? PL.hidden[id] : null) || HID[id].desc;
+const descHid = id => (S.lang === 'pl' ? PL.hidden[id] : null) || HIDDEN[id].desc;
 const descTrait = id => (S.lang === 'pl' ? PL.traits[id] : null) || (TRAIT[id] ? TRAIT[id].rules : '');
 const descClass = id => (S.lang === 'pl' ? PL.classes[id] : null) || CLASS[id].blurb;
 const descRace = id => (S.lang === 'pl' ? PL.races[id] : null) || RACE[id].blurb;
 const traitLabel = id => TRAIT[id] ? TRAIT[id].label : id;
 const heroSnapshot = h => JSON.stringify(h);
-function heroChanged(key) { const h = heroByKey(key); return h && S.origHeroes[key] !== undefined && S.origHeroes[key] !== heroSnapshot(h); }
+/* The note and the bonds live in the guild, not in the hero, so they are compared on their own. */
+function heroExtras(gd, id) {
+  const bonds = Object.entries((gd && gd.bonds) || {}).filter(([k]) => k.split('|').includes(id));
+  return JSON.stringify([gd && gd.heroNotes ? gd.heroNotes[id] : undefined, bonds]);
+}
+function heroChanged(key) {
+  const h = heroByKey(key); if (!h || S.origHeroes[key] === undefined) return false;
+  if (S.origHeroes[key] !== heroSnapshot(h)) return true;
+  return key[0] === 'r' && !!S.origG && heroExtras(g(), h.id) !== heroExtras(S.origG, h.id);
+}
+/* Puts back the entries `pick` selects as they were in the loaded file, keeping the file's key order and every other current entry. */
+function restoreEntries(cur, orig, pick) {
+  const out = {};
+  for (const k of Object.keys(orig || {})) { if (pick(k)) out[k] = JSON.parse(JSON.stringify(orig[k])); else if (cur && k in cur) out[k] = cur[k]; }
+  for (const k of Object.keys(cur || {})) if (!(k in out) && !pick(k)) out[k] = cur[k];
+  return orig === undefined && !Object.keys(out).length ? undefined : out;
+}
 function isDirty() { return !!S.save && S.file.kind !== 'demo' && JSON.stringify(g()) !== S.orig; }
 
 /* ---------------- items ---------------- */
@@ -1468,7 +1504,7 @@ function itemKind(it) {
   if (it.weaponKind) return it.weaponKind;
   return /spear|pike|glaive|halberd/i.test(it.name) ? 'melee' : /wand|staff|orb|rod|focus|sceptre|brand|chanter/i.test(it.name) ? 'spell' : /bow|sling|javelin|crossbow|arbalest|harp|flute|lute/i.test(it.name) ? 'ranged' : 'melee';
 }
-function valueOf(it) {
+function itemValue(it) {
   const m = it.rarity === 'legendary' && it.manifest ? MANIFEST[it.manifest] : null;
   const R = m ? Math.max(.15, m.mult === -1 ? .15 : m.mult) : (it.quality ?? 1);
   return Math.round((25 + (it.tier || 1) * 14) * (1 + rIdx(it.rarity) * .9) * R);
@@ -1479,7 +1515,6 @@ function modText(k, v) {
   if (PT_KEYS.has(k)) return `${s}${num(a * 100, 1)} ${S.lang === 'pl' ? 'pkt proc.' : 'pts'} ${L2(MOD_LABEL[k])}`;
   return `${s}${num(a * 100, 1)}% ${L2(MOD_LABEL[k] || { en: k })}`;
 }
-function familiesFor(slot, kind) { return FAMILIES.filter(f => f[0] === slot && (slot !== 'weapon' || f[2] === kind)); }
 function forgeItem(fg) {
   const fam = FAMILIES[fg.family]; if (!fam) return null;
   const [slot, , kind, , names, recipe, counters, favours, minRarity, grants] = fam;
@@ -1504,7 +1539,7 @@ function forgeItem(fg) {
   if (favours) it.favours = favours.slice();
   it.tier = clamp(+fg.tier || 1, 1, 9);
   if (man) it.manifest = man.id; else it.quality = scale;
-  it.value = valueOf(it);
+  it.value = itemValue(it);
   return it;
 }
 function reforge(it) {
@@ -1555,9 +1590,10 @@ function makeDemo() {
 }
 
 /* ---------------- loading ---------------- */
+function setOrig() { S.orig = JSON.stringify(g()); S.origG = JSON.parse(S.orig); }
 function adopt(save, kind, name, sigOk) {
-  S.save = save; S.file = { name, kind, sigOk };
-  S.orig = JSON.stringify(save.guild);
+  S.save = save; S.file = { name, kind, sigOk, versionOk: kind === 'demo' || SAVE_VERSIONS.includes(save.version) };
+  setOrig(); S.savSlot = null; S.confirmDl = null;
   S.origHeroes = {};
   (save.guild.roster || []).forEach((h, i) => { S.origHeroes['r' + i] = heroSnapshot(h); });
   (save.guild.recruits || []).forEach((r, i) => { if (r && r.adventurer) S.origHeroes['t' + i] = heroSnapshot(r.adventurer); });
@@ -1566,6 +1602,7 @@ function adopt(save, kind, name, sigOk) {
 }
 async function loadFile(file) {
   try {
+    if (file.size > MAX_FILE) { toast(t('tooBig')); return; }
     const text = await file.text();
     const res = await decodeSaveText(text);
     if (res.save.guild.isDemo) { toast(t('demoSave')); return; }
@@ -1573,31 +1610,48 @@ async function loadFile(file) {
     if (S.view === 'comp') S.view = 'heroes';
     render(); toast(`${t('loaded')}: ${file.name}`);
   } catch (e) {
-    const m = (e && (e.message === 'not-a-save' || e.message === 'no-guild')) ? t('notSave') : (e && e.message) || String(e);
+    const m = (e && (e.message === 'not-a-save' || e.message === 'no-guild')) ? t('notSave') : (e && e.message === 'too-big') ? t('tooBig') : (e && e.message) || String(e);
     toast(`${t('loadErr')}: ${m}`);
   }
 }
 
 /* ---------------- downloads ---------------- */
-async function offerFile(filename, text) {
+/* Chrome and Edge open a real save dialog, so a cancel is known; other browsers get a plain download. */
+async function offerFile(filename, text, as) {
+  if (typeof window.showSaveFilePicker === 'function') {
+    try {
+      const type = as === 'sav' ? { description: 'Dungeons & Dynasties save', accept: { 'application/octet-stream': ['.sav'] } } : { description: 'Dungeons & Dynasties backup', accept: { 'application/json': ['.json'] } };
+      const handle = await window.showSaveFilePicker({ suggestedName: filename, types: [type] });
+      const w = await handle.createWritable(); await w.write(text); await w.close();
+      toast(`${t('saved')}: ${handle.name}`); return true;
+    } catch (e) {
+      if (e && e.name === 'AbortError') { toast(t('declined')); return false; }
+      if (e && (e.name === 'NotAllowedError' || e.name === 'InvalidStateError')) { toast(t('dlBusy')); return false; }
+      /* Anything else (a sandboxed frame, an expired click): fall back to a plain download. */
+    }
+  }
   try {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 15000);
-    toast(`${t('saved')}: ${filename}`); return true;
+    toast(`${t('dlStarted')}: ${filename}`); return true;
   } catch (e) { toast(`${t('dlFail')}: ${e.message || e}`); return false; }
 }
+/* The .sav takes the slot's own name: from the opened .sav ("slot2.sav", or "slot2 (1).sav" from Downloads), or the slot picked for a .json backup. */
+const savSlotOf = name => { const m = /^(slot\d+)(?: ?\(\d+\))?\.sav$/i.exec(name || ''); return m ? m[1].toLowerCase() + '.sav' : null; };
+const savTarget = () => (S.file.kind === 'sav' && savSlotOf(S.file.name)) || (S.savSlot ? `slot${S.savSlot}.sav` : null);
 const slug = s => String(s || 'guild').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guild';
 const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}-${p(d.getMinutes())}`; };
 async function download(as) {
   if (S.file.kind === 'demo') { toast(t('demoNoSave')); return; }
+  const name = as === 'backup' ? `${slug(g().name)} ${stamp()}.json` : savTarget();
+  if (!name) { toast(t('savSlotNeed')); return; }
+  if (!S.file.versionOk && S.confirmDl !== as) { S.confirmDl = as; toast(t('verConfirm')); renderMain(); return; }
+  S.confirmDl = null;
   try {
     const text = await encodeSave(S.save, as);
-    let name;
-    if (as === 'backup') name = `${slug(g().name)} ${stamp()}.json`;
-    else { name = /\.sav$/i.test(S.file.name) ? S.file.name : 'slot1.sav'; if (inArtifact) name += '.json'; }
-    const ok = await offerFile(name, text);
-    if (ok) { S.orig = JSON.stringify(g()); S.file.sigOk = true; Object.keys(S.origHeroes).forEach(k => { const h = heroByKey(k); if (h) S.origHeroes[k] = heroSnapshot(h); }); }
+    const ok = await offerFile(name, text, as);
+    if (ok) { setOrig(); S.file.sigOk = true; Object.keys(S.origHeroes).forEach(k => { const h = heroByKey(k); if (h) S.origHeroes[k] = heroSnapshot(h); }); }
     render();
   } catch (e) { toast(`${t('dlFail')}: ${e.message || e}`); }
 }
@@ -1611,10 +1665,15 @@ function render() {
   renderMain();
   renderModal();
 }
-function renderMain() {
+function showErr(e) { console.error(e); toast(`${t('viewErr')}: ${(e && e.message) || e}`); }
+function renderMain() { try { renderMainInner(); } catch (e) { showErr(e); } }
+function versionBanner() {
+  return `<div class="banner warn"><p>${esc(t('verWarn').replace('{v}', S.save.version).replace('{ok}', SAVE_VERSIONS[0] + '-' + SAVE_VERSIONS[SAVE_VERSIONS.length - 1]))} <a href="https://miksonus.github.io/dynasties-ledger-editor/" target="_blank" rel="noopener">miksonus.github.io/dynasties-ledger-editor</a></p></div>`;
+}
+function renderMainInner() {
   renderSeal(); renderNav();
   const html = S.view === 'guild' ? viewGuild() : S.view === 'hall' ? viewHall() : S.view === 'town' ? viewTown() : S.view === 'staff' ? viewStaff() : S.view === 'stash' ? (S.stashTab === 'shop' ? viewShop() : viewStash()) : S.view === 'comp' ? viewComp() : S.view === 'save' ? viewSave() : viewHeroes();
-  $('#main').innerHTML = (S.file.kind === 'demo' && S.view !== 'comp' ? demoBanner() : '') + html;
+  $('#main').innerHTML = (S.file.kind === 'demo' && S.view !== 'comp' ? demoBanner() : '') + (S.save && S.file.versionOk === false ? versionBanner() : '') + html;
 }
 function renderSeal() {
   const el = $('#seal'); let cls = 'seal ', txt;
@@ -1685,8 +1744,8 @@ function sheetHtml(h) {
     return `<div class="attr-row"><span class="attr-name${key ? ' key' : ''}" data-tip="attr:${id}">${esc(ATTR[id].label)}</span><span class="lean ${ln > 0 ? 'up' : ln < 0 ? 'down' : ''}">${ln ? (ln > 0 ? '+' : '−') + Math.abs(ln) : ''}</span>
       <span class="aval"><input class="f-in ${vClass(v)}" type="number" min="${LIM.attr[0]}" max="${LIM.attr[1]}" step="1" id="a-${id}" aria-label="${esc(ATTR[id].label)}" data-f="attr:${id}" value="${esc(v)}"><span class="acap${gift ? ' gift' : ''}" data-d="cap-${id}" data-tip="fld:${gift ? 'attrGift' : 'attrCap'}">${yc == null ? '' : gift ? esc(t('giftShort')) : esc(yc)}</span></span></div>`;
   }).join('')}</div>`).join('');
-  const hidHtml = Object.keys(HID).map(id => `<div class="attr-row"><span class="attr-name" data-tip="hid:${id}">${esc(HID[id].label)}</span><span></span>
-    <input class="f-in" type="number" min="${LIM.hidden[0]}" max="${LIM.hidden[1]}" step="1" id="h-${id}" aria-label="${esc(HID[id].label)}" data-f="hidden:${id}" value="${esc(h.hidden ? h.hidden[id] : '')}"></div>`).join('');
+  const hidHtml = Object.keys(HIDDEN).map(id => `<div class="attr-row"><span class="attr-name" data-tip="hid:${id}">${esc(HIDDEN[id].label)}</span><span></span>
+    <input class="f-in" type="number" min="${LIM.hidden[0]}" max="${LIM.hidden[1]}" step="1" id="h-${id}" aria-label="${esc(HIDDEN[id].label)}" data-f="hidden:${id}" value="${esc(h.hidden ? h.hidden[id] : '')}"></div>`).join('');
   const vit = ['morale', 'condition', 'stress', 'fatigue'].map(k => `<div class="vital"><label class="lbl" for="v-${k}" data-tip="fld:${k}">${esc(t(k))}</label>
     <input class="f-in" type="number" min="${LIM.vital[0]}" max="${LIM.vital[1]}" step="1" id="v-${k}" data-f="vital:${k}" data-tip="fld:${k}" value="${esc(Math.round(h[k] ?? 0))}">
     <span class="bar ${k === 'stress' || k === 'fatigue' ? 'inv' : ''}"><i data-d="bar-${k}" style="width:${clamp(h[k] ?? 0, 0, 100)}%"></i></span></div>`).join('');
@@ -1774,7 +1833,7 @@ function stakesSection(h) {
 function itemBody(it, cls) {
   const q = it.rarity === 'legendary' && it.manifest ? (MANIFEST[it.manifest] || {}).label : qualityLabel(it);
   const mods = Object.entries(it.mods || {}).filter(([, v]) => typeof v === 'number' && v !== 0).map(([k, v]) => `<li class="${v < 0 ? 'neg' : ''}">${esc(modText(k, v))}</li>`).join('');
-  const extra = [it.counters ? `${t('counters')}: ${CONDITION_NAME[it.counters] || it.counters}` : '', it.grantsTrait ? `${t('grants')}: ${traitLabel(it.grantsTrait)}` : '', it.favours ? `${t('favours')}: ${it.favours.join(', ')}` : '', isCursed(it) ? t('cursedNote') : ''].filter(Boolean);
+  const extra = [it.counters ? `${t('counters')}: ${CONDITION_NAME[it.counters] || it.counters}` : '', it.grantsTrait ? `${t('grants')}: ${traitLabel(it.grantsTrait)}` : '', it.favours ? `${t('favours')}: ${[].concat(it.favours).join(', ')}` : '', isCursed(it) ? t('cursedNote') : ''].filter(Boolean);
   return `<div class="it-name ${esc(it.rarity)}">${RARITY_GLYPH[it.rarity] ? esc(RARITY_GLYPH[it.rarity]) + ' ' : ''}${esc(it.name)}</div>
     <div class="it-meta">${esc(it.rarity)} · tier ${esc(it.tier ?? '-')}${q ? ' · ' + esc(q) : ''}${it.slot === 'weapon' ? ' · ' + esc(T[S.lang].kinds[itemKind(it)] || itemKind(it)) : ''} · ${esc(it.value ?? 0)} g${it.reforged ? ' · ' + esc(t('reforged')) : ''}</div>
     <ul class="it-mods">${mods}</ul>${extra.length ? `<div class="it-meta">${extra.map(esc).join('<br>')}</div>` : ''}`;
@@ -1840,7 +1899,7 @@ function viewStash() {
   const st = g().stash || [];
   const cards = st.map((it, i) => `<div class="icard ${esc(it.rarity)}"><span class="slot-kind" style="color:var(--text-faint)">${esc(T[S.lang].slots[it.slot] || it.slot)}</span>${itemBody(it)}
     <div class="slot-actions"><button type="button" class="btn small" data-act="stash-edit" data-idx="${i}">${esc(t('edit'))}</button><button type="button" class="btn small" data-act="stash-dup" data-idx="${i}">${esc(t('dup'))}</button>
-    <button type="button" class="btn small danger" data-act="stash-del" data-idx="${i}">${esc(S.confirmDel === i ? t('confirmDel') : t('del'))}</button></div></div>`).join('');
+    <button type="button" class="btn small danger" data-act="stash-del" data-idx="${i}">${esc(S.confirmDel === 'stash:' + it.id ? t('confirmDel') : t('del'))}</button></div></div>`).join('');
   return `<div class="view-head"><div><h1 class="view-title">${esc(t('stashTitle'))}</h1><p class="view-lede">${esc(t('stashLede'))}</p></div><button class="btn gold" type="button" data-act="stash-new">${esc(t('newItem'))}</button></div>
   ${stashTabs()}${st.length ? `<div class="items-grid">${cards}</div>` : `<p class="muted">${esc(t('stashEmpty'))}</p>`}`;
 }
@@ -1850,8 +1909,8 @@ function openItemModal(target, item) {
   const it = JSON.parse(JSON.stringify(item));
   const kind = itemKind(it) || 'melee';
   const fams = FAMILIES.map((f, i) => [f, i]).filter(([f]) => f[0] === it.slot && (it.slot !== 'weapon' || f[2] === kind));
-  const hit = fams.find(([f]) => f[4].some(n => it.name.includes(n))) || fams[0] || [null, 0];
-  const nameIdx = hit[0] ? Math.max(0, hit[0][4].findIndex(n => it.name.includes(n))) : 0;
+  const hit = fams.find(([f]) => f[4].some(n => String(it.name || '').includes(n))) || fams[0] || [null, 0];
+  const nameIdx = hit[0] ? Math.max(0, hit[0][4].findIndex(n => String(it.name || '').includes(n))) : 0;
   S.modal = { type: 'item', target, item: it, fg: { slot: it.slot, kind, family: hit[1], rarity: it.rarity || 'common', tier: it.tier || 1, quality: it.quality ?? 1, manifest: it.manifest || 'potent', nameIdx } };
   render();
 }
@@ -1859,7 +1918,8 @@ function blankItem(slot, kind) {
   const fam = FAMILIES.findIndex(f => f[0] === slot && (slot !== 'weapon' || f[2] === (kind || 'melee')) && !f[8]);
   return forgeItem({ family: fam, rarity: 'common', tier: 1, quality: 1, nameIdx: 0 });
 }
-function renderModal() {
+function renderModal() { try { renderModalInner(); } catch (e) { showErr(e); } }
+function renderModalInner() {
   const root = $('#modalRoot');
   if (!S.modal) { root.innerHTML = ''; return; }
   if (S.modal.type === 'pick') { root.innerHTML = pickModal(); return; }
@@ -1889,10 +1949,10 @@ function itemModal() {
   const mods = Object.entries(it.mods || {});
   const unused = MOD_KEYS.filter(k => !(k in (it.mods || {})));
   const rng = k => (k === 'accuracy' ? LIM.acc : PCT_KEYS.has(k) ? LIM.pct : LIM.pts);
-  const modRows = mods.map(([k, v], i) => `<div class="mod-row"><select class="d-sel" id="mk-${i}" data-f="mk:${k}" aria-label="${esc(t('mods'))}">${MOD_KEYS.filter(x => x === k || unused.includes(x)).map(x => opt(x, k, L2(MOD_LABEL[x]))).join('')}</select>
-    <input class="d-in" type="number" min="${rng(k)[0]}" max="${rng(k)[1]}" step="${k === 'accuracy' ? 1 : 0.1}" id="mv-${i}" data-f="mv:${k}" data-tip="mod:${k}" aria-label="${esc(L2(MOD_LABEL[k]))}" value="${esc(k === 'accuracy' ? v : +(v * 100).toFixed(2))}">
+  const modRows = mods.map(([k, v], i) => `<div class="mod-row"><select class="d-sel" id="mk-${i}" data-f="mk:${esc(k)}" aria-label="${esc(t('mods'))}">${MOD_KEYS.filter(x => x === k || unused.includes(x)).map(x => opt(x, k, L2(MOD_LABEL[x]))).join('')}</select>
+    <input class="d-in" type="number" min="${rng(k)[0]}" max="${rng(k)[1]}" step="${k === 'accuracy' ? 1 : 0.1}" id="mv-${i}" data-f="mv:${esc(k)}" data-tip="mod:${esc(k)}" aria-label="${esc(L2(MOD_LABEL[k]))}" value="${esc(k === 'accuracy' ? v : +(v * 100).toFixed(2))}">
     <span class="note">${esc(unitOf(k))} · ${esc(L2(MOD_NOTE[k]))}</span>
-    <button type="button" class="btn small danger" data-act="mod-del" data-key="${k}" aria-label="${esc(t('remove'))}">×</button></div>`).join('');
+    <button type="button" class="btn small danger" data-act="mod-del" data-key="${esc(k)}" aria-label="${esc(t('remove'))}">×</button></div>`).join('');
   const pl = S.lang === 'pl';
   const man = it.rarity === 'legendary' ? (it.manifest || 'potent') : '';
   const manText = man ? (pl ? PL2.manifests[man] : GAME2.manifestBlurb[man]) : '';
@@ -1900,7 +1960,7 @@ function itemModal() {
   const favCls = it.favours && it.favours[0] || '';
   const fields = `<div class="form-grid">
       <label class="fld" style="grid-column:1/-1">${lbl(t('name'))}<input class="d-in" id="it-name" data-f="it:name" value="${esc(it.name)}"></label>
-      <label class="fld">${lbl(t('rarity'), 'rarity')}<select class="d-sel" id="it-rarity" data-f="it:rarity">${RARITIES.map(r => opt(r, it.rarity, r)).join('')}</select>${hint(`${num(RARITY_BASE[it.rarity].pct * 100, 0)}% / ${num(RARITY_BASE[it.rarity].flat * 100, 0)} pkt · x${num(1 + rIdx(it.rarity) * 0.9, 1)}`)}</label>
+      <label class="fld">${lbl(t('rarity'), 'rarity')}<select class="d-sel" id="it-rarity" data-f="it:rarity">${RARITIES.map(r => opt(r, it.rarity, r)).join('')}</select>${hint(`${num((RARITY_BASE[it.rarity] || RARITY_BASE.common).pct * 100, 0)}% / ${num((RARITY_BASE[it.rarity] || RARITY_BASE.common).flat * 100, 0)} pkt · x${num(1 + rIdx(it.rarity) * 0.9, 1)}`)}</label>
       <label class="fld">${lbl(t('tier'), 'tier')}<input class="d-in" type="number" min="${LIM.tier[0]}" max="${LIM.tier[1]}" id="it-tier" data-f="it:tier" value="${esc(it.tier ?? 1)}"></label>
       ${man ? `<label class="fld">${lbl(t('manifest'), 'manifest')}<select class="d-sel" id="it-manifest" data-f="it:manifest">${MANIFESTS.map(x => opt(x[0], man, `${x[2]} (x${x[3]})`)).join('')}</select>${hint(manText)}</label>`
       : `<label class="fld"><span data-tip="fld:quality">${esc(t('quality'))} · <span id="it-qlabel">${esc(qualityLabel(it))}</span></span><input class="d-in" type="number" min="${LIM.quality[0]}" max="${LIM.quality[1]}" step="0.01" id="it-quality" data-f="it:quality" value="${esc(+(+(it.quality ?? 1)).toFixed(3))}"></label>`}
@@ -2017,7 +2077,7 @@ function compLimits() {
 }
 function compAttrs() {
   const rows = ATTR_IDS.map(id => `<tr><td class="tname">${esc(ATTR[id].label)}</td><td><span class="pill">${esc(T[S.lang].groups[ATTR[id].group])}</span></td><td class="desc">${esc(descAttr(id))}</td></tr>`).join('');
-  const hrows = Object.keys(HID).map(id => `<tr><td class="tname">${esc(HID[id].label)}</td><td><span class="pill">${esc(S.lang === 'pl' ? 'ukryty' : 'hidden')}</span></td><td class="desc">${esc(descHid(id))}</td></tr>`).join('');
+  const hrows = Object.keys(HIDDEN).map(id => `<tr><td class="tname">${esc(HIDDEN[id].label)}</td><td><span class="pill">${esc(S.lang === 'pl' ? 'ukryty' : 'hidden')}</span></td><td class="desc">${esc(descHid(id))}</td></tr>`).join('');
   return `<div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>${esc(S.lang === 'pl' ? 'Atrybut' : 'Attribute')}</th><th>${esc(S.lang === 'pl' ? 'Grupa' : 'Group')}</th><th>${esc(S.lang === 'pl' ? 'Działanie' : 'Effect')}</th></tr></thead><tbody>${rows}${hrows}</tbody></table></div>`;
 }
 function compClasses() {
@@ -2120,19 +2180,22 @@ function viewSave() {
   }
   const warns = S.save ? tidyGuild(JSON.parse(JSON.stringify(g()))) : [];
   if (S.save) addonWarnings(g()).forEach(x => warns.push(['txt', x]));
+  if (S.save && S.file.versionOk === false) warns.unshift(['txt', t('verWarn').replace('{v}', S.save.version).replace('{ok}', SAVE_VERSIONS[0] + '-' + SAVE_VERSIONS[SAVE_VERSIONS.length - 1]).replace(/:$/, '.')]);
   const warnTxt = w => w[0] === 'txt' ? w[1] : w[0] === 'paMax' ? `${w[1]}: PA ${w[2]} > 200` : w[0] === 'caPa' ? `${w[1]}: CA ${w[2]} > PA ${w[3]}` : w[0] === 'level' ? `${w[1]}: ${t('level')} ${w[2]}` : `${w[1]}: ${w[2]} = ${w[3]} (1-20)`;
-  const savName = (/\.sav$/i.test(S.file.name) ? S.file.name : 'slot1.sav');
+  const fileSav = S.file.kind === 'sav' ? savSlotOf(S.file.name) : null; const savName = savTarget(); const savShown = savName || t('savSlotUnknown');
+  const picker = typeof window.showSaveFilePicker === 'function';
+  const slotPick = demo || fileSav ? '' : `<label class="fld" style="margin-top:14px"><span>${esc(t('savSlot'))}</span><select class="d-sel" id="sav-slot" data-savslot="1"><option value="">${esc(t('savSlotPick'))}</option>${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `<option value="${n}" ${S.savSlot === n ? 'selected' : ''}>slot${n}.sav</option>`).join('')}</select><span class="fhint">${esc(t('savSlotHint'))}</span></label>`;
   const stepsBackup = pl
     ? [`Kliknij „${t('dlBackup')}”.`, 'W grze: Settings → Restore… i wskaż pobrany plik. Zastępuje bieżącą księgę (zablokowanej nie przywrócisz, najpierw ją odblokuj).', 'Albo na ekranie tytułowym: Load a Ledger → From a backup file (potrzebny wolny slot).']
     : [`Click "${t('dlBackup')}".`, 'In the game: Settings → Restore… and pick the downloaded file. It replaces the current ledger (unlock a locked ledger first).', 'Or on the title screen: Load a Ledger → From a backup file (needs a free slot).'];
   const stepsSav = pl
-    ? ['Zamknij grę.', `Kliknij „${t('dlSav')}”.${inArtifact ? ` Plik przyjdzie jako ${savName}.json - usuń końcówkę .json (w Eksploratorze włącz Widok → Rozszerzenia nazw plików).` : ' Plik trafi do folderu Pobrane; jeśli był tam już taki plik, przeglądarka może dopisać do nazwy "(1)".'}`, `Skopiuj go do folderu z zapisem jako ${savName}, zastępując stary (najpierw zrób kopię starego).`, 'Uruchom grę. Plik ma nowszy znacznik czasu, więc gra przejmie go zamiast swojej kopii w pamięci przeglądarki, a Steam Cloud wyśle go dalej.']
-    : ['Close the game.', `Click "${t('dlSav')}".${inArtifact ? ` It arrives as ${savName}.json; remove the trailing .json (in File Explorer turn on View → File name extensions).` : ' It lands in your Downloads folder; if a file of that name is already there, the browser may add "(1)" to the name.'}`, `Copy it into the save folder as ${savName}, replacing the old one (keep a copy of the old file first).`, 'Start the game. The file carries a newer timestamp, so the game adopts it over its own browser copy, and Steam Cloud syncs it on.'];
+    ? ['Zamknij grę.', `Kliknij „${t('dlSav')}”.${picker ? ' Otworzy się okno zapisu: możesz od razu wskazać folder z zapisem i nadpisać plik.' : ' Plik trafi do folderu Pobrane; jeśli był tam już taki plik, przeglądarka może dopisać do nazwy "(1)".'}`, `${picker ? 'Jeśli plik trafił gdzie indziej, skopiuj' : 'Skopiuj'} go do folderu z zapisem jako ${savShown}, zastępując stary (najpierw zrób kopię starego).`, 'Uruchom grę. Plik ma nowszy znacznik czasu, więc gra przejmie go zamiast swojej kopii w pamięci przeglądarki, a Steam Cloud wyśle go dalej.']
+    : ['Close the game.', `Click "${t('dlSav')}".${picker ? ' A save dialog opens: you can go straight to the save folder and overwrite the file.' : ' It lands in your Downloads folder; if a file of that name is already there, the browser may add "(1)" to the name.'}`, `${picker ? 'If you saved it elsewhere, copy' : 'Copy'} it into the save folder as ${savShown}, replacing the old one (keep a copy of the old file first).`, 'Start the game. The file carries a newer timestamp, so the game adopts it over its own browser copy, and Steam Cloud syncs it on.'];
   return `<div class="view-head"><div><h1 class="view-title">${esc(t('saveTitle'))}</h1><p class="view-lede">${esc(t('saveLede'))}</p></div></div>
   <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
     <div class="panel panel-pad"><h2 class="panel-title">${esc(t('changes'))}</h2>${demo ? `<p class="muted">${esc(t('demoNoSave'))}</p>` : changes}
       <h2 class="panel-title" style="margin-top:16px">${esc(t('warnings'))}</h2>${warns.length ? `<ul class="warns">${warns.map(w => `<li>${esc(warnTxt(w))}</li>`).join('')}</ul>` : `<p class="muted">${esc(t('noWarn'))}</p>`}
-      <div class="qa" style="margin-top:16px"><button type="button" class="btn gold" data-act="dl-backup" ${demo ? 'disabled' : ''}>${esc(t('dlBackup'))}</button><button type="button" class="btn" data-act="dl-sav" ${demo ? 'disabled' : ''}>${esc(t('dlSav'))}</button></div></div>
+      <div class="qa" style="margin-top:16px"><button type="button" class="btn gold" data-act="dl-backup" ${demo ? 'disabled' : ''}>${esc(S.confirmDl === 'backup' ? t('verDlAgain') : t('dlBackup'))}</button><button type="button" class="btn" data-act="dl-sav" ${demo || !savName ? 'disabled' : ''}>${esc(S.confirmDl === 'sav' ? t('verDlAgain') : t('dlSav'))}</button></div>${slotPick}</div>
     <div class="panel panel-pad prose"><h2 class="panel-title">${esc(t('howTo'))}</h2>
       <h3>${esc(t('howBackup'))}</h3><ol class="steps">${stepsBackup.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <h3>${esc(t('howSav'))}</h3><ol class="steps">${stepsSav.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
@@ -2247,7 +2310,8 @@ function keepVow(h) {
 function setGrizzled(h, choice) {
   const list = h.milestones || [];
   const i = list.findIndex(m => m.band === 'grizzled'); const old = i >= 0 ? list[i] : null;
-  if (!choice) { if (i >= 0) list.splice(i, 1); h.milestones = list; return; }
+  if (!choice) { if (old && old.choice === 'gift' && old.detail === 'oldhand') { h.potentialAbility = Math.max(LIM.pa[0], (h.potentialAbility || 0) - 5); h.potentialStars = starsOf(h.potentialAbility); } if (i >= 0) list.splice(i, 1); h.milestones = list; return; }
+  if (old && old.choice === 'gift' && old.detail === 'oldhand' && choice !== 'gift') { h.potentialAbility = Math.max(LIM.pa[0], (h.potentialAbility || 0) - 5); h.potentialStars = starsOf(h.potentialAbility); }
   const m = { band: 'grizzled', choice };
   if (choice === 'calling') m.detail = GAME2.callingId[h.classId];
   if (choice === 'gift') m.detail = (old && old.choice === 'gift' && old.detail) || 'notyet';
@@ -2257,8 +2321,9 @@ function setGrizzled(h, choice) {
 }
 function setGift(h, gift) {
   const m = (h.milestones || []).find(x => x.band === 'grizzled'); if (!m || m.choice !== 'gift' || !GIFTS[gift]) return;
-  if (gift === 'oldhand' && m.detail !== 'oldhand') { h.potentialAbility = Math.min(LIM.pa[1], (h.potentialAbility || 0) + 5); h.potentialStars = starsOf(h.potentialAbility); }
-  m.detail = gift;
+  if (gift === 'oldhand' && m.detail !== 'oldhand') h.potentialAbility = Math.min(LIM.pa[1], (h.potentialAbility || 0) + 5);
+  if (gift !== 'oldhand' && m.detail === 'oldhand') h.potentialAbility = Math.max(LIM.pa[0], (h.potentialAbility || 0) - 5);
+  h.potentialStars = starsOf(h.potentialAbility); m.detail = gift;
 }
 function setClass(h, id) {
   if (!CLASS[id]) return;
@@ -2589,7 +2654,7 @@ Object.assign(FT, {
 Object.assign(FT_LIM, { hallLevel: '1-6', wingLevel: '0-3', townMeter: '0-99', bondValue: '-100-100' });
 
 /* ----- hall helpers (the same arithmetic as the game) ----- */
-const wingLv = (hall, w) => (hall.facilities && hall.facilities[w]) || 0;
+const wingLv = (hall, w) => Math.max(0, Math.round(+((hall.facilities && hall.facilities[w]) || 0)) || 0);
 const hallBuilds = hall => (hall.builds ? hall.builds : hall.construction ? [hall.construction] : []);
 const hallCrews = hall => (hall.level >= 5 ? 3 : hall.level >= 3 ? 2 : 1);
 const hallBaseBeds = hall => Math.round((6 + hall.level * 3) * (hall.firstBeds ?? 9) / 9) + (hall.spec && hall.spec.tavern === 'inn' ? 2 : 0) + (hall.capstone === 'beds' ? 3 : 0);
@@ -2777,7 +2842,7 @@ function viewHall() {
     </div>${used > beds ? `<p class="warn-line">${esc(t('bedsOver').replace('{n}', used).replace('{b}', beds))}</p>` : ''}</div>`;
   const wings = HT.wingOrder.map(w => {
     const W = WING[w]; const lv = wingLv(hall, w); const min = w === 'counting' ? 1 : 0; const sp = hall.spec && hall.spec[w];
-    const lvSel = `<select class="d-sel" id="hw-${w}" data-y="hall:wing:${w}" data-tip="fld:wingLevel" aria-label="${esc(W.label)}: ${esc(t('wingLevel'))}">${[...new Set([0, 1, 2, 3, ...(wingMaxOf(gd, w) > 3 ? [4] : []), lv])].sort((x, y) => x - y).filter(v => v >= min || v === lv).map(v => `<option value="${v}" ${v === lv ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+    const lvSel = `<select class="d-sel" id="hw-${w}" data-y="hall:wing:${w}" data-tip="fld:wingLevel" aria-label="${esc(W.label)}: ${esc(t('wingLevel'))}">${[...new Set([0, 1, 2, 3, ...(wingMaxOf(gd, w) > 3 ? [4] : []), lv])].sort((x, y) => x - y).filter(v => v >= min || v === lv).map(v => `<option value="${esc(v)}" ${v === lv ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
     const spSel = `<select class="d-sel" id="hs-${w}" data-y="hall:spec:${w}" data-tip="fld:wingSpec" aria-label="${esc(W.label)}: ${esc(t('wingSpec'))}" ${lv >= WING_MAX ? '' : 'disabled'}><option value="">${esc(lv >= WING_MAX ? t('specNone') : t('specLocked'))}</option>${HT.specOf[w].map(s => `<option value="${s}" ${sp === s ? 'selected' : ''}>${esc(HSPEC[s].label)}</option>`).join('')}</select>`;
     return `<div class="wing"><div class="wing-head"><b>${esc(W.label)}</b><label class="inl"><span>${esc(t('wingLevel'))}</span>${lvSel}</label><label class="inl"><span>${esc(t('wingSpec'))}</span>${spSel}</label></div>
       <p class="wing-desc">${esc(pl ? PL3.wings[w] : W.blurb)}</p>
@@ -2825,7 +2890,7 @@ function viewTown() {
     return `<div class="wing"><div class="wing-head"><b>${esc(tbName(seat.region, b.id))}</b>${flags.map(f => `<span class="pill bad">${esc(f)}</span>`).join('')}
         <label class="inl"><span>${esc(t('townRank'))}</span>${rankSel}</label>
         <span class="build-acts">${flags.length ? `<button type="button" class="btn small" data-act="tb-repair" data-idx="${i}">${esc(t('townRepair'))}</button>` : ''}
-        <button type="button" class="btn small danger" data-act="tb-del" data-idx="${i}">${esc(S.confirmDel === 'tb:' + i ? t('confirmDel') : t('townRemove'))}</button></span></div>
+        <button type="button" class="btn small danger" data-act="tb-del" data-idx="${i}">${esc(S.confirmDel === 'tb:' + b.id ? t('confirmDel') : t('townRemove'))}</button></span></div>
       <p class="wing-desc">${esc(tbDesc(seat.region, b.id, rank))}</p>${meta ? `<p class="wing-desc faint">${esc(meta)}</p>` : ''}${townDistrictsActive(town).some(d => d.includes(b.id)) ? `<p class="wing-desc"><span class="pill">${esc(t('districtOn'))}</span></p>` : ''}</div>`;
   }).join('');
   const avail = tbAvailable(seat, town); const pick = avail.includes(S.townPick) ? S.townPick : avail[0];
@@ -2885,7 +2950,7 @@ function townExtrasHtml(gd, seat, town) {
     const rows = list.map((d, i) => {
       const on = active.some(a => samePair(a, d));
       return `<div class="wing-head"><b>${esc(d.map(name).join(' + '))}</b>${on ? `<span class="pill">${esc(t('districtOn'))}</span>` : `<span class="pill bad">${esc(t('districtOff'))}</span>`}
-        <span class="build-acts"><button type="button" class="btn small danger" data-act="district-del" data-idx="${i}">${esc(S.confirmDel === 'dist:' + i ? t('confirmDel') : t('townRemove'))}</button></span></div>`;
+        <span class="build-acts"><button type="button" class="btn small danger" data-act="district-del" data-idx="${i}">${esc(S.confirmDel === 'dist:' + [].concat(d).join('|') ? t('confirmDel') : t('townRemove'))}</button></span></div>`;
     }).join('');
     let add = '';
     if (size === 'great') {
@@ -2953,7 +3018,6 @@ function staffSetSkill(m, v) {
   if (a > 0 && typeof m.wage === 'number') m.wage = Math.round(m.wage * staffPay(nv) / a);
   m.skill = nv; m.rarity = staffRarity(nv);
 }
-const studyFee = m => Math.round((m.wage || 0) * (30 / 6));
 const academyCost = gd => { const base = [1500, 1200, 900, 650, 450, 300][clamp(((gd.league && gd.league.playerTier) || 6) - 1, 0, 5)]; return Math.round(base * YEAR_DAYS / (gd.yearDays || YEAR_DAYS) / 10) * 10; };
 const academyRepOf = gd => gd.academyRep ?? 30;
 const academyRepLabel = v => (v >= 80 ? 'Renowned' : v >= 60 ? 'Respected' : v >= 40 ? 'Known' : v >= 20 ? 'Little known' : 'Spoken of poorly');
@@ -3022,7 +3086,7 @@ function addonClick2(act, a, gd) {
       town.districts = [...list, pick]; town.meter = (town.meter || 0) + 2; townStandingAdd(gd, seat.name, 2); S.districtPick = null;
       renderMain(); toast(t('districtAdded')); break;
     }
-    case 'district-del': if (town && town.districts && town.districts[idx] && confirmFirst('dist:' + idx)) { town.districts = town.districts.filter((_, k) => k !== idx); if (!town.districts.length) delete town.districts; renderMain(); } break;
+    case 'district-del': if (town && town.districts && town.districts[idx] && confirmFirst('dist:' + [].concat(town.districts[idx]).join('|'))) { town.districts = town.districts.filter((_, k) => k !== idx); if (!town.districts.length) delete town.districts; renderMain(); } break;
     case 'hood-raise': { const h = town && town.hoods && town.hoods[idx]; if (h && !h.hall) { h.rank = (h.rank || 0) + 1; h.homes = [...(h.homes || []), null, null]; renderMain(); toast(t('hoodRaised').replace('{s}', h.name)); } break; }
     case 'hood-lower': { const h = town && town.hoods && town.hoods[idx]; if (h && (h.rank || 0) > 0 && !h.homes[h.homes.length - 1] && !h.homes[h.homes.length - 2]) { h.rank -= 1; h.homes = h.homes.slice(0, -2); if (!h.rank) delete h.rank; renderMain(); } break; }
     case 'lib-shelf': if (town && BOOKS.includes(a.dataset.id)) { townLibSet(town, a.dataset.id, true); renderMain(); toast(t('libShelved')); } break;
@@ -3159,7 +3223,7 @@ function viewShop() {
   const gd = g(); const st = (gd.shop && gd.shop.stock) || [];
   const cards = st.map((it, i) => `<div class="icard ${esc(it.rarity)}"><span class="slot-kind" style="color:var(--text-faint)">${esc(T[S.lang].slots[it.slot] || it.slot)}</span>${itemBody(it)}
     <div class="slot-actions"><button type="button" class="btn small" data-act="shop-edit" data-idx="${i}">${esc(t('edit'))}</button><button type="button" class="btn small" data-act="shop-take" data-idx="${i}">${esc(t('shopTake'))}</button>
-    <button type="button" class="btn small danger" data-act="shop-del" data-idx="${i}">${esc(S.confirmDel === 'shop:' + i ? t('confirmDel') : t('del'))}</button></div></div>`).join('');
+    <button type="button" class="btn small danger" data-act="shop-del" data-idx="${i}">${esc(S.confirmDel === 'shop:' + it.id ? t('confirmDel') : t('del'))}</button></div></div>`).join('');
   return `<div class="view-head"><div><h1 class="view-title">${esc(t('stashTitle'))}</h1><p class="view-lede">${esc(t('shopLede'))}</p></div><button class="btn gold" type="button" data-act="shop-new">${esc(t('newItem'))}</button></div>
   ${stashTabs()}${st.length ? `<div class="items-grid">${cards}</div>` : `<p class="muted">${esc(gd.shop ? t('shopEmpty') : t('shopNone'))}</p>`}`;
 }
@@ -3222,7 +3286,7 @@ function chgList(o, n) {
       if (typeof p === 'number') { parts.push('#' + (p + 1)); return; }
       if (skip.has(p) || (p === 'spec' && i < c.path.length - 1)) return;
       if (prev === 'attributes' && ATTR[p]) { parts.push(ATTR[p].label); return; }
-      if (prev === 'hidden' && HID[p]) { parts.push(HID[p].label); return; }
+      if (prev === 'hidden' && HIDDEN[p]) { parts.push(HIDDEN[p].label); return; }
       if ((prev === 'facilities' || prev === 'spec') && WING[p]) { parts.push(WING[p].label + (prev === 'spec' ? ` (${t('wingSpec').toLowerCase()})` : '')); return; }
       parts.push((nice[key] && nice[key][p]) || p);
     });
@@ -3349,7 +3413,10 @@ function commitY(el) {
     if (h) {
       const r = v.trim().slice(0, 1000); const had = (gd.heroNotes && gd.heroNotes[h.id]) ?? h.notes ?? '';
       if (r !== had) { const s = { ...(gd.heroNotes || {}) }; if (r) s[h.id] = r; else delete s[h.id]; gd.heroNotes = s; if (h.notes !== undefined) delete h.notes; }
-      el.value = r; renderSeal(); renderNav(); return;
+      el.value = r; renderSeal(); renderNav();
+      const rv = $('#main [data-act="revert"]'); if (rv) rv.disabled = !heroChanged(S.heroKey);
+      const rl = $('#rosterList'); if (rl) { const sc = rl.scrollTop; rl.innerHTML = rosterHtml(); rl.scrollTop = sc; }
+      return;
     }
   }
   renderMain(); focusBack(el.id); if (msg) toast(msg);
@@ -3383,21 +3450,21 @@ function addonClick(act, a) {
     }
     case 'tb-repair': { const town = townOf(gd); const b = town && town.built[idx]; if (b) { townRepair(town, b); renderMain(); } break; }
     case 'tb-repair-all': { const town = townOf(gd); if (town) { town.built.forEach(b => { delete b.damaged; delete b.unkept; }); delete town.mending; renderMain(); toast(t('done')); } break; }
-    case 'tb-del': { const town = townOf(gd); if (town && town.built[idx] && confirmFirst('tb:' + idx)) { const b = town.built[idx]; if (town.mending && town.mending.id === b.id) delete town.mending; town.built.splice(idx, 1); renderMain(); } break; }
+    case 'tb-del': { const town = townOf(gd); if (town && town.built[idx] && confirmFirst('tb:' + town.built[idx].id)) { const b = town.built[idx]; if (town.mending && town.mending.id === b.id) delete town.mending; town.built.splice(idx, 1); renderMain(); } break; }
     case 'tp-finish': if (townFinishProject(gd)) { renderMain(); toast(t('townProjDone')); } break;
     case 'bond-del': { const h = curHero(); const id = a.dataset.id; if (h && gd.bonds && confirmFirst('bond:' + id)) { delete gd.bonds[bondKey(h.id, id)]; renderMain(); } break; }
     case 'stash-tab': S.stashTab = a.dataset.id === 'shop' ? 'shop' : 'stash'; S.confirmDel = null; renderMain(); break;
     case 'shop-new': openItemModal({ kind: 'new-shop' }, blankItem('weapon', 'melee')); break;
     case 'shop-edit': if (gd.shop && gd.shop.stock && gd.shop.stock[idx]) openItemModal({ kind: 'shop', idx }, gd.shop.stock[idx]); break;
     case 'shop-take': if (gd.shop && gd.shop.stock && gd.shop.stock[idx]) { gd.stash = gd.stash || []; gd.stash.push(gd.shop.stock.splice(idx, 1)[0]); S.confirmDel = null; render(); } break;
-    case 'shop-del': if (gd.shop && gd.shop.stock && gd.shop.stock[idx] && confirmFirst('shop:' + idx)) { gd.shop.stock.splice(idx, 1); render(); } break;
+    case 'shop-del': if (gd.shop && gd.shop.stock && gd.shop.stock[idx] && confirmFirst('shop:' + gd.shop.stock[idx].id)) { gd.shop.stock.splice(idx, 1); render(); } break;
     default: return addonClick2(act, a, gd);
   }
   return true;
 }
 
 function onClick(e) {
-  const vb = e.target.closest('[data-view]'); if (vb) { S.view = vb.dataset.view; S.confirmDel = null; render(); window.scrollTo(0, 0); return; }
+  const vb = e.target.closest('[data-view]'); if (vb) { S.view = vb.dataset.view; S.confirmDel = null; S.confirmDl = null; render(); window.scrollTo(0, 0); return; }
   const hb = e.target.closest('[data-hero]'); if (hb) { S.heroKey = hb.dataset.hero; render(); return; }
   const tb = e.target.closest('[data-tab]'); if (tb) { S.compTab = tb.dataset.tab; render(); return; }
   const lb = e.target.closest('[data-lang]'); if (lb) { S.lang = lb.dataset.lang; try { localStorage.setItem('ddle-lang', S.lang); } catch (er) { /* ignore */ } render(); return; }
@@ -3412,7 +3479,15 @@ function onClick(e) {
     case 'rest-all': allHeroes(gd).forEach(x => { x.condition = 100; x.stress = 0; x.fatigue = 0; }); toast(t('done')); render(); break;
     case 'morale-all': allHeroes(gd).forEach(x => { x.morale = 100; }); toast(t('done')); render(); break;
     case 'heal': if (h) { h.injury = null; render(); } break;
-    case 'revert': if (h && S.origHeroes[S.heroKey]) { const o = JSON.parse(S.origHeroes[S.heroKey]); Object.keys(h).forEach(k => delete h[k]); Object.assign(h, o); toast(t('reverted')); render(); } break;
+    case 'revert': if (h && S.origHeroes[S.heroKey]) { const o = JSON.parse(S.origHeroes[S.heroKey]);
+      const items = e => Object.values(e || {}).filter(Boolean); const back = new Set(items(o.equipment).map(x => x.id));
+      const loose = items(h.equipment).filter(x => !back.has(x.id));
+      gd.stash = (gd.stash || []).filter(x => !back.has(x.id)).concat(loose);
+      allHeroes(gd).forEach(x => { if (x !== h && x.equipment) for (const s of Object.keys(x.equipment)) if (x.equipment[s] && back.has(x.equipment[s].id)) delete x.equipment[s]; });
+      const og = S.origG || {}; const hid = o.id;
+      const nb = restoreEntries(gd.bonds, og.bonds, k => k.split('|').includes(hid)); if (nb === undefined) delete gd.bonds; else gd.bonds = nb;
+      const nn = restoreEntries(gd.heroNotes, og.heroNotes, k => k === hid); if (nn === undefined) delete gd.heroNotes; else gd.heroNotes = nn;
+      Object.keys(h).forEach(k => delete h[k]); Object.assign(h, o); toast(t('reverted')); render(); } break;
     case 'trait-del': if (h) { const id = a.dataset.id; h.traitIds = (h.traitIds || []).filter(x => x !== id); if (h.earnedTraitIds) h.earnedTraitIds = h.earnedTraitIds.filter(x => x !== id); render(); } break;
     case 'trait-picker': if (h) { S.modal = { type: 'traits', hero: S.heroKey, q: '', tone: '', cat: '' }; renderModal(); const q = document.getElementById('tp-q'); if (q) q.focus(); } break;
     case 'tp-add': { const hh = heroByKey(S.modal && S.modal.hero); if (hh) { addTraitTo(hh, a.dataset.id); renderMain(); refreshTraitList(); toast(`${t('added')}: ${traitLabel(a.dataset.id)}`); } break; }
@@ -3434,10 +3509,10 @@ function onClick(e) {
     case 'stash-new': openItemModal({ kind: 'new-stash' }, blankItem('weapon', 'melee')); break;
     case 'stash-edit': openItemModal({ kind: 'stash', idx: +a.dataset.idx }, gd.stash[+a.dataset.idx]); break;
     case 'stash-dup': { const c = JSON.parse(JSON.stringify(gd.stash[+a.dataset.idx])); c.id = newId(); gd.stash.splice(+a.dataset.idx + 1, 0, c); render(); break; }
-    case 'stash-del': { const i = +a.dataset.idx; if (S.confirmDel === i) { gd.stash.splice(i, 1); S.confirmDel = null; } else S.confirmDel = i; render(); break; }
+    case 'stash-del': { const i = +a.dataset.idx; const key = 'stash:' + (gd.stash[i] && gd.stash[i].id); if (S.confirmDel === key) { gd.stash.splice(i, 1); S.confirmDel = null; } else S.confirmDel = key; render(); break; }
     case 'modal-close': closeModal(); break;
     case 'forge-apply': { const m = S.modal; const it = forgeItem(m.fg); if (it) { it.id = m.item.id || it.id; m.item = it; renderModal(); } break; }
-    case 'value-recalc': S.modal.item.value = valueOf(S.modal.item); renderModal(); break;
+    case 'value-recalc': S.modal.item.value = itemValue(S.modal.item); renderModal(); break;
     case 'reforge': reforge(S.modal.item); renderModal(); break;
     case 'mod-add': { const it = S.modal.item; it.mods = it.mods || {}; const k = MOD_KEYS.find(x => !(x in it.mods)); if (k) it.mods[k] = k === 'accuracy' ? 1 : .05; renderModal(); break; }
     case 'mod-del': delete S.modal.item.mods[a.dataset.key]; renderModal(); break;
@@ -3453,6 +3528,7 @@ function onChange(e) {
   if (el.dataset.filter === 'q') return;
   if (el.dataset.filter) { S.traitFilter[el.dataset.filter] = el.value; $('#compBody').innerHTML = compTraits(); focusBack(el.id); return; }
   if (el.dataset.tp && el.dataset.tp !== 'q') { S.modal[el.dataset.tp] = el.value; refreshTraitList(); return; }
+  if (el.dataset.savslot) { S.savSlot = +el.value || null; S.confirmDl = null; renderMain(); focusBack(el.id); return; }
   if (el.dataset.y) { commitY(el); return; }
   if (el.dataset.x) { commitX(el); return; }
   if (el.dataset.f) commitField(el);
@@ -3485,10 +3561,10 @@ function showTip(target) {
   const [type, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
   let title = '', body = '';
   if (type === 'attr') { title = ATTR[id].label; body = descAttr(id); }
-  else if (type === 'hid') { title = HID[id].label; body = descHid(id); }
+  else if (type === 'hid') { title = HIDDEN[id].label; body = descHid(id); }
   else if (type === 'trait') { const tr = TRAIT[id]; title = tr ? tr.label : id; body = descTrait(id); if (tr) body = `${T[S.lang].cats[tr.cat]} · ${T[S.lang].rars[tr.rar]} · ${T[S.lang].tones[tr.tone]}. ${body}`; const cf = conflictsOf(id); if (cf.length) body += ` ${t('conflictWith')}: ${cf.map(traitLabel).join(', ')}.`; }
   else if (type === 'fld') { const f = FT[id]; if (f) { const x = f[S.lang] || f.en; title = x[0]; body = x[1]; if (FT_LIM[id]) body += ` ${t('range')}: ${FT_LIM[id]}.`; } }
-  else if (type === 'mod') { title = L2(MOD_LABEL[id]); body = `${cap1(unitOf(id))}; ${L2(MOD_NOTE[id])}.`; }
+  else if (type === 'mod') { title = L2(MOD_LABEL[id]) || id; body = MOD_NOTE[id] ? `${cap1(unitOf(id))}; ${L2(MOD_NOTE[id])}.` : `${cap1(unitOf(id))}.`; }
   if (!body) return;
   const tip = $('#tip'); tip.innerHTML = `<b>${esc(title)}</b><br>${esc(body)}`; tip.hidden = false;
   const r = target.getBoundingClientRect(); const tr = tip.getBoundingClientRect();
@@ -3528,6 +3604,7 @@ function boot() {
   window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) veil.hidden = true; });
   window.addEventListener('dragover', e => e.preventDefault());
   window.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; veil.hidden = true; const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });
+  window.addEventListener('error', e => { if (!e.filename || e.filename === location.href) toast(`${t('viewErr')}: ${e.message}`); });
   render();
 }
 boot();

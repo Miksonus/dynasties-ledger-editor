@@ -34,6 +34,8 @@ Shared with the developer's permission.
 - **Compendium**: attributes, classes, kindreds, all traits, convictions, flaws and vows, synergies, items and modifiers, growth and career rules, hall wings with their specialisations and capstones, town buildings and regional signature buildings, and a table of every limit.
 - **Hover help** on almost every value, in **English and Polish** (switch at the top right).
 
+![Trait picker](screenshots/3-trait-picker.jpg)
+
 ![Convictions and vows](screenshots/2-convictions-vows.jpg)
 
 ![Guild Hall](screenshots/6-guild-hall.jpg)
@@ -57,7 +59,7 @@ Shared with the developer's permission.
 3. Make your changes.
 4. Go to **Save**, read the list of changes, and choose one of these:
    - **Recommended:** download the backup `.json`, then in the game use **Settings, Restore...** and pick that file. The title screen option **Load a Ledger, From a backup file** works too.
-   - **Or:** download the `.sav`, close the game, and put the file in the save folder in place of the old one.
+   - **Or:** download the `.sav`, close the game, and put the file in the save folder in place of the old one. If you opened a `.json` backup, first pick which slot the `.sav` replaces. In Chrome and Edge a save dialog opens, so you can save straight into the save folder.
 
 The editor recomputes the save's signature, so the game does not mark the save as changed outside the game.
 
@@ -65,7 +67,7 @@ The editor recomputes the save's signature, so the game does not mark the save a
 
 - Everything happens in your browser. Your save is never uploaded anywhere.
 - Demo saves are refused: the editor works with the full game only.
-- Built from the game as of 27 November 2026 (patch 0.307, save versions 26 and 27, the Long Year option included). A game update may change things.
+- Built from the game as of 27 November 2026 (patch 0.307, save versions 26 and 27, the Long Year option included). A game update may change things: if the editor warns about an unknown save version, get the latest copy from the link above before editing.
 - On load the game moves a weapon that does not suit the hero's class to the stash, and puts a beast's kind trait back. The editor warns about both.
 - The game does not turn the day while the roster has more delvers than the hall has beds, so the editor refuses a hall change that would cause that.
 - The game redraws the Quartermaster's rack at the start of every season (every 30 days), so shop edits last until then.
@@ -75,6 +77,8 @@ The editor recomputes the save's signature, so the game does not mark the save a
 - Editing a save can affect achievements and the game's balance. Use at your own risk.
 
 ![Item forge and catalog](screenshots/4-item-forge.jpg)
+
+![Compendium](screenshots/5-compendium.jpg)
 
 ## Credits and licences
 

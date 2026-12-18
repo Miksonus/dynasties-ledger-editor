@@ -11,21 +11,26 @@ Or download [`index.html`](index.html) (Download raw file) and open it in any mo
 
 Shared with the developer's permission.
 
+**Experimental version:** https://miksonus.github.io/dynasties-ledger-editor/experimental.html (see [Experimental version](#experimental-version) below).
+
 ![Hero sheet](screenshots/1-hero-sheet.jpg)
 
 ## What it does
 
-- **Heroes** (roster and tavern recruits): name, age, level, CA and PA, all 30 attributes and 7 hidden attributes, morale, condition, stress, fatigue, contract years and wage, injuries, and the grave wounds healed (the game's count that makes a delver worn out).
-- **Yard limits and natural gifts**: every attribute box shows how far training can raise it (worked out from PA, class and kindred the way the game does it). A value set above that limit is marked as a natural gift, which the game keeps.
+- **Heroes** (roster and tavern recruits): name, age, level, CA and PA, all 30 attributes and 7 hidden attributes, morale, condition, stress, fatigue, contract years and wage, injuries, and the grave wounds healed. The sheet says whether the delver counts as worn out the way the game decides it since patch 0.312: never while a self-blade vow is still open or when grave wounds are set not to end careers, and a delver who is not yet a Veteran can be kept on until the next grave wound.
+- **Natural best and natural gifts**: every attribute box shows the natural best, how far training can raise it, worked out from PA (on the game's curve since patch 0.312), class and kindred the way the game does it. Since patch 0.313 only tanks raise Threat, so for every other role the Threat box shows no limit. A value set above the natural best is marked as a natural gift, which the game keeps.
 - **Traits**: add or remove traits from a searchable list with every trait's description, filtered by tone, category or rarity. Clashing traits (for example Brave and Cowardly) are handled the way the game handles them. Copy one hero's traits to any others you tick, added to theirs or in place of them.
 - **Trust**: the hero sheet shows how the delver stands with the guild in the game's own words, what it is built from (kept and broken promises, rewards, leave, a friend sold, terms refused and the rest), and a grievance if they hold one. Forgive clears what they hold against the guild and keeps the good.
 - **Conviction, flaw and vow**: pick any of the game's 55 convictions, 54 flaws and 77 vows. Each one comes with its description, the line the delver speaks for their conviction, how a vow is kept, and its reward. You can also mark a vow as kept, with the game's reward. A vow taken up from a fallen or retired delver shows whose it was.
 - **Moves**: class (and with it the signature move and second calling), and the Grizzled choice: deeper move, second calling or gift.
 - **Bonds and notes**: the bond between any two delvers on the roster (-100 to 100), partners, marriage, kin and mentor, with the game's own rules (kin cannot be partners, one partner each, only partners marry), and the note the game shows on the delver's sheet.
-- **Items**: edit everything about an item, or forge one from the game's own templates with the game's formulas. There is a searchable catalog of every item the game can drop, and you can move items between heroes and the stash. Make several identical pieces at once. Cursed items are marked, and the editor can take them off. A beast's piece can be refitted as part of them, the way the Nails & Blade does it (with the name of that part, all stats kept, locked), and the refit undone.
+- **Items**: edit everything about an item, or forge one from the game's own templates with the game's formulas. A piece that turns a condition away can be forged with its full bonus (the game's own stronger recipe for waders, cloaks, hides and wards). There is a searchable catalog of every item the game can drop, and you can move items between heroes and the stash. Make several identical pieces at once. Cursed items are marked, and the editor can take them off. A beast's piece can be refitted as part of them, the way the Nails & Blade does it (with the name of that part, all stats kept, locked), and the refit undone.
 - **Outfit the roster** in one click: every hero you tick gets the gear the game itself would rate best for them (by role, gear priorities, the class's weapon type and the class an item favours; crit, block and damage reduction count only up to the fight limits, as in the game), at the rarity, tier and quality you choose, with names drawn from the game's own. Cursed items and items with negative traits are left out. In the same window you can change the gear priorities for each role and for each hero (the ordered list of stats the game's Armoury keeps, with the line below which nothing is wanted), and write them into the save so the game keeps choosing gear the same way.
 - **Quartermaster's shop**: edit, forge or remove what is on this season's rack, or take an item to the stash for free.
 - **Guild**: name, gold, renown, plus quick actions for the whole roster.
+- **Missing delvers**: delvers lost on the road can be brought home, either the way the game's search party brings them (worn, lightly hurt, a little older and a little weaker the longer they were gone) or simply as they left. A free bed is needed, as in the game.
+- **Friend groups**: the circles the game works out from partners, strong bonds and family, and which circles are at odds.
+- **Realm Deck**: in ledgers founded with the term A Realm of Its Own, each region's two cards, set the way the game's founding screen does (never two of the same kind).
 - **Guild Hall**: the hall's level, the first beds (the beds the guild was founded with plus any added later, up to 18), every wing's level and specialisation, the capstone, and work in progress (move the completion day, finish it now, or stop it with the game's refund). Beds count the first beds, the inn and the Grand Circle the way the game does.
 - **Staff**: everyone on the guild's council: name, skill (grade and wage follow it the way they do after study in the game), wage and contract years. Bring someone back from study or leave at once, or have a newly signed one arrive now.
 - **Academy**: the Academy's name (0-100), the seasonal investment, and the kindred and the role or calling the Academy looks for (with the yearly fee the game charges for the role or calling).
@@ -49,7 +54,9 @@ Shared with the developer's permission.
 
 ![Staff and Academy](screenshots/10-staff-academy.jpg)
 
-![Yard limits and a natural gift](screenshots/11-yard-limits.jpg)
+![Natural best and a natural gift](screenshots/11-natural-best.jpg)
+
+![Missing delvers, friend groups and the Realm Deck](screenshots/12-missing-friends-realm.jpg)
 
 ![Bonds and notes](screenshots/8-bonds-notes.jpg)
 
@@ -70,9 +77,10 @@ The editor recomputes the save's signature, so the game does not mark the save a
 
 - Everything happens in your browser. Your save is never uploaded anywhere.
 - Demo saves are refused: the editor works with the full game only.
-- Built from the game as of 13 December 2026 (patch 0.311, save versions 26 and 27, the Long Year option included). A game update may change things: if the editor warns about an unknown save version, get the latest copy from the link above before editing.
+- Built from the game as of 18 December 2026 (patch 0.313, save versions 26 and 27, the Long Year option included). A game update may change things: if the editor warns about an unknown save version, get the latest copy from the link above before editing.
 - On load the game moves a weapon that does not suit the hero's class to the stash, and puts a beast's kind trait back. The editor warns about both.
-- The game does not turn the day while the roster has more delvers than the hall has beds, so the editor refuses a hall change that would cause that.
+- The game does not turn the day while the roster has more delvers than the hall has beds, so the editor refuses a hall change that would cause that. A delver out on loan to another guild does not take a bed.
+- Finishing a town project in the editor keeps the Wonder's work on the Quest Board, as the game does.
 - The game redraws the Quartermaster's rack at the start of every season (every 30 days), so shop edits last until then.
 - A natural gift stays, but training never raises that attribute further. Beasts have no gifts.
 - In the game a district or a community is a project that costs gold and labour, and a community needs every home in every street taken first. The editor adds them at once.
@@ -85,7 +93,21 @@ The editor recomputes the save's signature, so the game does not mark the save a
 
 ![Compendium](screenshots/5-compendium.jpg)
 
+## Experimental version
+
+**Open it:** https://miksonus.github.io/dynasties-ledger-editor/experimental.html (or download [`experimental.html`](experimental.html)).
+
+Everything above, plus a **Realm** page for parts of the world that patches 0.312 and 0.313 added and that the game is still settling. These edits follow the game's code, but the game may work them out again later or treat them differently than you expect, so treat them as a test and back up your save first:
+
+- **Town economies**: set any town to Struggling, Getting by, Doing well or Thriving (with the town's hidden standing to match, so the word holds for a season at least; after that the game carries on from there).
+- **The region's Wonder**: give gold to your home region's Wonder from the treasury, the way the game takes it (1 renown for every 1,000 gold, the stage starts to settle once its 60,000 is in).
+- **Loans**: change the day a delver on loan, in either direction, goes home.
+- **Lords of the roads**: make peace with a lord who bears a grudge, or make one a close friend.
+- **Mayors** (read only), and **legends' pensions and portraits** from the Hall of Legends.
+
+![Experimental: the Realm page](screenshots/13-experimental-realm.jpg)
+
 ## Credits and licences
 
 - Game names, descriptions and data belong to the game's developer and publisher. They are shown here only to describe the game.
-- Embedded fonts: Cinzel, EB Garamond and Lora, under the SIL Open Font License 1.1. The full notice is at the top of `index.html`.
+- Embedded fonts: Cinzel, EB Garamond and Lora, under the SIL Open Font License 1.1. The full notice is at the top of `index.html` and `experimental.html`.
